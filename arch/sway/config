@@ -158,10 +158,21 @@ exec --no-startup-id touch $XDG_RUNTIME_DIR/sway-bar-hidden
 #     fullscreen" requirement (see arch/waybar/config.jsonc's layer note).
 # So the bridge (arch/sway/scripts/hold-to-peek.py) reads /dev/input directly
 # -- the same architecture hermes uses -- watching KEY_LEFTMETA/RIGHTMETA on
-# every "kbd"-flagged device: that covers the physical G512's right Win
-# (pass-through; kanata remaps the physical LEFT Win to Shift, kanata.kbd
-# defsrc lsgt -> lsft) AND kanata's uinput virtual keyboard, which emits
-# Left Meta when Tab is held past its tap-hold threshold (tabmeta).
+# every "kbd"-flagged device. Which device actually FEEDS it: kanata GRABS
+# the physical keyboards (fds for event20/21/3/5 verified live), so while
+# kanata is up the live feed is its uinput virtual keyboard (event
+# "kanata", event19). kanata.kbd's defsrc captures only
+# tab/esc/caps/lsgt/g/h/j/k/l/; and with process-unmapped-keys yes BOTH
+# WIN KEYS PASS THROUGH kanata untouched (LEFTMETA/RIGHTMETA on the
+# virtual device) -- so LEFT-WIN PEEK WORKS, exactly like hermes, whose
+# hold-to-peek (hyprland.lua SUPER_L_KEYCODE=133) likewise watches the
+# post-kanata Super_L stream. Tab-hold feeds it too: tabmeta emits Left
+# Meta past its tap-hold threshold. NOTE: the defsrc `lsgt` entry is NOT
+# the Win key -- kanata source (parser/src/keys/mod.rs) maps "lsgt"/
+# "102d" to KEY_102ND, the ISO <> key between Left Shift and Z (dead
+# entry on the ANSI G512). The physical-device watches double as
+# failover: if kanata dies, the bridge hears the raw keyboards directly
+# and peek keeps working.
 #
 # State semantics (deliberate, hermes-parity -- hyprland.lua:649-689;
 # FLAGGED for user confirmation in the phase-9 report): press SHOWS the bar

@@ -62,12 +62,20 @@ STATE SEMANTICS (deliberate, mirrors hermes -- hyprland.lua:649-689)
 
 DEVICE HANDLING (this box has FOUR keyboards + kanata's virtual keyboard)
     * Devices are discovered from /proc/bus/input/devices (Handlers line
-      containing the "kbd" token -> take its eventN handler). That covers the
-      physical Logitech G512 (right Win passes through: kanata remaps the
-      physical LEFT Win to Shift, nixos/programs/kanata/kanata.kbd defsrc
-      lsgt -> lsft) AND kanata's uinput virtual keyboard (event "kanata"),
-      which is what actually emits Left Meta when Tab is held past its
-      tap-hold threshold (tabmeta = tap-hold-press ... tab lmet).
+      containing the "kbd" token -> take its eventN handler). In practice
+      kanata GRABS the physical keyboards, so while it is up the live feed
+      is its uinput virtual keyboard (event "kanata", event19): kanata.kbd
+      captures only tab/esc/caps/lsgt/g/h/j/k/l/; (defsrc) -- the WIN KEYS
+      ARE NOT AMONG THEM and with process-unmapped-keys yes pass through
+      untouched, so LEFT-WIN PEEK WORKS via the virtual device, exactly
+      like hermes (whose hold-to-peek, hyprland.lua, watches the
+      post-kanata Super_L stream). Tab-hold feeds it too: tabmeta
+      (tap-hold-press 200 200 tab lmet) emits Left Meta past its
+      tap-hold threshold. (The defsrc `lsgt` entry is kanata's name for
+      the ISO 102ND <> key, NOT the Win key -- parser/src/keys/mod.rs --
+      mapped to lsft, dead on the ANSI G512.) The physical-device
+      watches are failover: kanata dies -> the bridge hears the raw
+      keyboards directly and peek keeps working.
     * Meta presses are tracked PER DEVICE: the same Meta code can arrive from
       both a physical device and kanata's virtual one, and a release from one
       must not hide the bar while the other device still holds a Meta key.
