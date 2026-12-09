@@ -117,6 +117,71 @@ exec --no-startup-id waybar
 # reloads don't clobber the user's shown/hidden choice.
 exec --no-startup-id touch $XDG_RUNTIME_DIR/sway-bar-hidden
 
+# Hold-to-peek (phase 9, user request 2026-12-10): pressing a Meta (Win)
+# key SHOWS the bar for as long as it's held; releasing it restores the
+# manual state. User's words: "not on cursor, i need it when i press win key
+# and hide on release, that was the behaviour on i3" -- note neither old
+# machine's i3 bar{} ever set `modifier` (nixos/programs/i3/config:203-213
+# and config.hermes:208-214 are both plain `mode hide`, i3's mouse-edge
+# show); the Win-key behavior is really hermes' CURRENT Hyprland
+# "Hold-to-peek" (nixos/programs/hyprland/hyprland.lua:691-718), and this
+# is its sway-machine port. It REPLACES the deferred hover-at-edge idea in
+# MACHINE_PLAN.md phase 9 -- that one is impossible on sway 1.12 (no
+# cursor-position query in its IPC; orchestrator-verified 2026-12-10), and
+# the user then re-scoped the request to mod-key show/hide anyway.
+#
+# Why a raw-evdev bridge instead of sway binds (investigated in sway v1.12
+# sources, all line numbers from the v1.12 tag):
+#   - `bindcode --release` EXISTS (sway/commands/bind.c:354 sets
+#     BINDING_RELEASE; sway(5) documents it) and modifier-only binds PARSE
+#     (`bindsym Mod4 ...` passes `sway -C`), but neither can carry this:
+#   - modifier-only binds are dead at runtime: bind.c puts modifier names in
+#     binding->modifiers and leaves binding->keys EMPTY, and the matcher
+#     (sway/input/keyboard.c:179-195 get_active_binding) only matches when
+#     npressed == keys->length or keys->length == 1 -- a pressed modifier is
+#     always itself in the pressed-key state, so an empty-keys binding can
+#     never match.
+#   - `bindcode 133`/`134` (the Win keys' XKB keycodes; wlroots hands sway
+#     raw evdev 125/126 and sway adds +8, keyboard.c:385) + `--release` work
+#     for a BARE press/release, but sway's --release stores ONE held_binding
+#     (keyboard.c:456-485) and CLEARS it on any intervening key event that
+#     doesn't match the release-lookup (line 480), firing it only on a
+#     RELEASED event (line 475) -- so any chord ($mod+f, $mod+1, ...) clears
+#     the pending hide and the bar sticks visible after every chord. This
+#     machine chords constantly; disqualifying. Same failure class hermes
+#     documented for Hyprland's bindr pair (hyprland.lua:698-706).
+#   - sway's NATIVE modifier-peek (`bar { modifier $mod }` + `mode hide`,
+#     keyboard.c:672 determine_bar_visibility) only drives sway's OWN bar
+#     (swaybar) over IPC, not waybar; the waybar-as-swaybar_command route
+#     has a known bug rendering the bar UNDER fullscreen windows
+#     (Alexays/Waybar#3512) -- incompatible with the phase-9 "atop
+#     fullscreen" requirement (see arch/waybar/config.jsonc's layer note).
+# So the bridge (arch/sway/scripts/hold-to-peek.py) reads /dev/input directly
+# -- the same architecture hermes uses -- watching KEY_LEFTMETA/RIGHTMETA on
+# every "kbd"-flagged device: that covers the physical G512's right Win
+# (pass-through; kanata remaps the physical LEFT Win to Shift, kanata.kbd
+# defsrc lsgt -> lsft) AND kanata's uinput virtual keyboard, which emits
+# Left Meta when Tab is held past its tap-hold threshold (tabmeta).
+#
+# State semantics (deliberate, hermes-parity -- hyprland.lua:649-689;
+# FLAGGED for user confirmation in the phase-9 report): press SHOWS the bar
+# even when manually pinned hidden (peek overrides the pin); the final
+# release RESTORES the manual state from the state file above (present ->
+# SIGUSR2 hide, absent -> SIGUSR1 show) instead of hiding unconditionally,
+# so a mod+m "keep visible" pin survives a peek. The bridge NEVER writes the
+# state file -- toggle-bar.sh (mod+m) stays its sole writer, so the two can
+# never desync (MACHINE_PLAN.md phase 9: "mod+m must stay authoritative or
+# state desyncs").
+#
+# Plain `exec`, NOT exec_always -- same reasoning as the waybar exec line
+# above: starts once per login; exec_always would spawn a duplicate bridge
+# on every config reload (duplicate signals are mostly idempotent, but a
+# leaked second bridge per reload is exactly the desync fuel this design
+# avoids). No sway socket is involved: the bridge never talks sway IPC, so
+# there is nothing to liveness-check (cf. nav-indicator's find_sway_signature
+#() -- not needed here).
+exec --no-startup-id $HOME/.config/sway/scripts/hold-to-peek.py
+
 # DROPPED from the source i3 config per the port map (listed so nothing is
 # silently missing):
 #   - bar{} block               -> waybar replaces it (phase 3)

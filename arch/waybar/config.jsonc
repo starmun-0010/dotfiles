@@ -21,12 +21,26 @@
   // 1:1 with the old bar.
   "position": "bottom",
 
-  // layer "top" (NOT hermes' "overlay"): wlr-layer-shell's "top" layer sits
-  // below fullscreen surfaces, so a fullscreen window covers the bar --
-  // exactly i3bar's behavior (plan: "use layer 'top' (not hermes' 'overlay')
-  // for 1:1"). hermes chose "overlay" to keep its bar above Hyprland
-  // fullscreen clients; that need doesn't exist here.
-  "layer": "top",
+  // layer "overlay" -- CHANGED in phase 9 (was "top") per user request
+  // 2026-12-10: "also show in fullscreen rendered atop of windows when
+  // visible". Verified against sway v1.12 + wlroots 0.20 sources: sway's
+  // scene graph tiers each output as shell_background < shell_bottom <
+  // tiling < floating < shell_top < fullscreen < fullscreen_global <
+  // unmanaged < shell_overlay < popup < seat < session_lock (creation
+  // order in sway/tree/root.c:43-57, reparented per-output in
+  // sway/desktop/transaction.c:690-696; wlroots scene sibling semantics
+  // put later-created siblings on top -- confirmed by sway using
+  // wlr_scene_node_raise_to_top() as "bring to front",
+  // sway/tree/container.c:1626-1632). So layer "top" renders UNDER
+  // fullscreen windows (the old i3bar's behavior -- phase 3's deliberate
+  // 1:1 choice), while "overlay" renders ABOVE them (corroborated by
+  // Alexays/Waybar#491). The phase-3 "1:1 with i3bar" rationale for "top"
+  // is therefore deliberately overridden by the user's newer request;
+  // hermes' "overlay" choice (hyprland.lua bar section) is now the
+  // cross-machine norm too. Surfaces above "overlay" (popup/seat/
+  // session_lock tiers, root.c:53-56) are unaffected in practice: the only
+  // one used here is swaylock, which SHOULD cover the bar.
+  "layer": "overlay",
 
   // Height of the old bar = font 13 + vertical padding. FLAG (eyeball-
   // tunable, see style.css too): i3's two-value `padding` syntax is

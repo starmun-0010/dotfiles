@@ -24,6 +24,14 @@
 # from sway's first moment; the seed is belt-and-suspenders, not
 # load-bearing -- delete it and this script still behaves.
 #
+# Phase-9 interaction (hold-to-peek.py): the Meta-key peek bridge READS this
+# file on the final key release (present -> hide, absent -> show) and NEVER
+# writes it -- this script (mod+m) stays the state file's sole writer, so
+# the peek can't desync the toggle. A peek press also shows the bar even
+# when this file says "hidden" (peek overrides the pin; hermes-parity, see
+# nixos/programs/hyprland/hyprland.lua:691-718 and arch/sway/config's exec
+# section).
+#
 # Signals match waybar's hooks (phase-3 arch/waybar config, same as
 # nixos/programs/waybar/config.jsonc): on-sigusr1 = "show", on-sigusr2 =
 # "hide" -- explicit, not toggle, so every press states what it wants
