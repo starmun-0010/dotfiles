@@ -4,18 +4,19 @@
 Kanata reports every layer switch over its --port socket (see
 kanata.kbd / common.nix). When the "nav" layer (hjkl -> arrow keys)
 becomes active, this enters the active WM's own "nav" mode/submap so
-its mode-indicator (i3's bar binding_mode segment, or under Hyprland,
-waybar's `hyprland/submap` module -- see nixos/programs/waybar/
-config.jsonc) shows "nav" too.
+its mode-indicator shows "nav" too: i3's bar binding_mode segment,
+Hyprland's waybar `hyprland/submap` module (nixos/programs/waybar/
+config.jsonc), or -- on the Arch machine -- sway's `mode "nav"` block
+(arch/sway/config) surfaced by waybar's `sway/mode` module.
 
 This same systemd --user service (kanata-nav-indicator, WantedBy
 default.target) runs continuously regardless of which WM session is
 active -- kanata itself works below the display protocol, so it has no
-way to know whether i3 or Hyprland is the one actually running. Rather
-than two separate scripts, this detects which compositor is live at
+way to know whether i3, Hyprland, or sway is the one actually running.
+Rather than separate scripts, this detects which compositor is live at
 each layer-change event and drives that one. Only one is ever expected
-to be running at a time (this repo's i3/Hyprland setup is "choose one
-at login," not concurrent) -- see nixos/HYPRLAND_PHASES.md Phase 5.
+to be running at a time (this repo's i3/Hyprland/sway setup is "choose
+one at login," not concurrent) -- see nixos/HYPRLAND_PHASES.md Phase 5.
 """
 import json
 import os
@@ -53,6 +54,62 @@ def find_hyprland_signature() -> str | None:
             continue
         if os.path.exists(f"/proc/{pid}"):
             return name
+    return None
+
+
+def find_sway_signature() -> str | None:
+    """Return a live sway IPC socket path, or None if not running.
+
+    Same "don't trust inherited env, determine it live" philosophy as
+    find_hyprland_signature() above. sway's distro config snippet
+    (/etc/sway/config.d/50-systemd-user.conf, FS#63021) imports SWAYSOCK
+    into the systemd --user manager, so that manager's environment is the
+    first place to look -- but NOT blindly: confirmed live (2026-12-10,
+    machine) that the imported value can go STALE after a sway restart
+    within the same user-manager session (SWAYSOCK still pointed at a
+    dead sway's pid while a newer sway owned the only live socket). So
+    the env value is trusted only after verifying the socket file exists
+    AND the sway pid embedded in its name (sway-ipc.<uid>.<pid>.sock) is
+    alive in /proc. Fallback: scan /run/user/<uid>/ directly and take the
+    first socket whose embedded pid is alive.
+    """
+
+    def _alive_sway_socket(path: str) -> bool:
+        base = os.path.basename(path)
+        if not base.endswith(".sock"):
+            return False
+        # socket names embed the owning sway's pid: sway-ipc.<uid>.<pid>.sock
+        pid = base[: -len(".sock")].rsplit(".", 1)[-1]
+        return pid.isdigit() and os.path.exists(path) and os.path.exists(f"/proc/{pid}")
+
+    # 1) SWAYSOCK imported into the systemd --user manager. Timeout-guarded
+    #    so a wedged systemd can't hang the indicator's event loop.
+    try:
+        out = subprocess.run(
+            ["systemctl", "--user", "show-environment"],
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=5,
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        out = ""
+    for line in out.splitlines():
+        key, _, value = line.partition("=")
+        if key == "SWAYSOCK" and _alive_sway_socket(value):
+            return value
+
+    # 2) Fallback scan: any sway-ipc socket whose owner pid is alive.
+    run_dir = f"/run/user/{os.getuid()}"
+    try:
+        entries = os.listdir(run_dir)
+    except OSError:
+        return None
+    for name in sorted(entries):
+        if name.startswith("sway-ipc.") and name.endswith(".sock"):
+            path = os.path.join(run_dir, name)
+            if _alive_sway_socket(path):
+                return path
     return None
 
 
@@ -107,6 +164,21 @@ def set_nav_active(active: bool) -> None:
             ["hyprctl", "-i", signature, "dispatch", f"hl.dsp.submap('{submap}')"],
             capture_output=True,
         )
+        return
+
+    sway_sock = find_sway_signature()
+    if sway_sock is not None:
+        # sway's `mode` is the i3-compatible mechanism: arch/sway/config
+        # defines mode "nav", and waybar's sway/mode module is the visible
+        # cue. Deliberately NO i3-style `bar hidden_state` toggle here --
+        # bar visibility on the Arch setup is waybar's own SIGUSR1/2 +
+        # state-file business (mod+m), orthogonal to binding modes.
+        # `-s <sock>` explicitly for the same don't-trust-inherited-env
+        # reasoning as the two branches around it. Failures are non-fatal
+        # by design (capture_output, no check): a compositor that died
+        # between detection and this call must not crash the indicator.
+        mode = "nav" if active else "default"
+        subprocess.run(["swaymsg", "-s", sway_sock, "mode", mode], capture_output=True)
         return
 
     # i3 fallback (original behavior, unchanged). hidden_state (not mode)

@@ -321,7 +321,11 @@ default_mode "locked"
 // Choose the path to the default shell that zellij will use for opening new panes
 // Default: $SHELL
 // 
-default_shell "nu"
+// `default_shell "nu"` removed 2026-12-09 (user decision): panes use $SHELL
+// on every machine. It was live-breaking on the CachyOS/Arch box (nu absent
+// -> EVERY pane fails to spawn), and hermes agreed to $SHELL too -- so no
+// per-machine override is needed. Don't re-add without a binary that exists
+// in every login shell's PATH.
  
 // Choose the path to override cwd that zellij will use for opening new panes
 // 
