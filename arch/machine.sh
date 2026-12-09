@@ -34,10 +34,15 @@ install_packages() {
     # arch/sway/config keeps its workspace-1 assign rule for it. NOT
     # autostarted (user dropped firefox-at-login 2026-12-10) -- installed,
     # just never exec'd at login.
+    # zoxide + bottom: userland picks from the phase-8 audit's deferred
+    # old-machine list (user chose these two, 2026-12-10). zoxide needs
+    # the guarded conf.d/zoxide.fish init snippet (linked by
+    # install_symlinks below) or `z` won't exist in fish.
     sudo pacman -S --needed --noconfirm \
         wezterm starship zellij neovim firefox \
         ttf-firacode-nerd papirus-icon-theme \
-        swaylock swayidle cliphist flameshot swaybg
+        swaylock swayidle cliphist flameshot swaybg \
+        zoxide bottom
 
     echo "== packages: AUR / manually-installed (pacman -Qm inventory 2026-12-09) =="
     # kanata: key-remapper + hjkl nav layer (repo: nixos/programs/kanata)
@@ -185,10 +190,11 @@ install_symlinks() {
     # ~/.config/fish/conf.d/ (NOT a whole-dir link: CachyOS's config.fish
     # and conf.d/rustup.fish must survive; full rationale in
     # nixos/programs/fish/conf.d/README.md). conf.d is sourced by every
-    # interactive fish; both files guard themselves (starship.fish:
+    # interactive fish; every file guards itself (starship.fish/zoxide.fish:
     # missing-binary no-op; wezterm-shell.fish: no-op outside wezterm).
     link_config "$REPO/nixos/programs/fish/conf.d/starship.fish"      "$HOME/.config/fish/conf.d/starship.fish"
     link_config "$REPO/nixos/programs/fish/conf.d/wezterm-shell.fish" "$HOME/.config/fish/conf.d/wezterm-shell.fish"
+    link_config "$REPO/nixos/programs/fish/conf.d/zoxide.fish"        "$HOME/.config/fish/conf.d/zoxide.fish"
 }
 
 # ---------------------------------------------------------------- services

@@ -29,3 +29,4 @@ distro sets up.
 |---|---|
 | `starship.fish` | starship prompt init; guarded — silent no-op where starship isn't installed |
 | `wezterm-shell.fish` | wezterm OSC 1337 user vars. Hand-written (wezterm ships no official fish script — only bash/zsh). OSC 7 cwd reporting, OSC 133 semantic zones and OSC 0 title come from fish 4.x natively; the file header documents the evidence |
+| `zoxide.fish` | zoxide init (`z` frecency dir jumping); guarded — silent no-op where zoxide isn't installed. Phase-8 userland pick, 2026-12-10 |
