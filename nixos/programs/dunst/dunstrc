@@ -5,6 +5,20 @@
 
 [global]
     ### Display ###
+    # Phase 5 (Hyprland migration) research, no value change: under
+    # Wayland this is still a plain integer, NOT an output-name string --
+    # confirmed live (`dunst -verbosity debug`) that `monitor = eDP-1`
+    # errors ("'eDP-1': No digits found.") and falls back to the default.
+    # The integer is dunst's own sequential wl_output-discovery index (the
+    # order the compositor advertises outputs in), not a stable per-
+    # connector ID like a Wayland connector name would be -- confirmed via
+    # the same debug log: "New output found - id 0" / "Output global 71
+    # name eDP-1" for the only monitor that exists right now. `monitor = 0`
+    # already correctly targets eDP-1 in this single-monitor state, so
+    # left unchanged; which index the docked HDMI-1 output would get is
+    # unconfirmed (this machine has never been physically docked in any
+    # phase 0-5 session -- same open gap as Phase 3's Handoff) and needs a
+    # real docked test to answer, not a guess.
     monitor = 0
     follow = none
 

@@ -6,7 +6,27 @@ vt = 7
 
 # The default session, also known as the greeter.
 [default_session]
-command = "/usr/local/bin/tuigreet/tuigreet --cmd 'startx > /dev/null 2>&1' --user-menu --time -r --power-reboot 'reboot' --power-shutdown 'poweroff'" 
+# Rollback: if the session-picker line below misbehaves, restore this
+# exact line (X11-only, no picker, pre-Phase-6 behavior) and restart
+# greetd / reboot.
+# command = "/usr/local/bin/tuigreet/tuigreet --cmd 'startx > /dev/null 2>&1' --user-menu --time -r --power-reboot 'reboot' --power-shutdown 'poweroff'"
+#
+# --remember-user-session requires a locally patched tuigreet binary (see
+# nixos/hermes.sh's build step) -- stock 0.9.0 has two bugs, both fixed in
+# that local patch (src/greeter.rs, upstream repo cloned via hermes.sh):
+#   1. No fallback default session at all: without a successful --remember*
+#      restore, session_source stays None forever and Enter does nothing
+#      until a session is picked manually. Patched to default to the first
+#      session in the list if nothing else set one.
+#   2. The actual remember-restore bug: it looked up the per-user cache file
+#      (lastsession-path-<user>) using `greeter.username.get()`, which
+#      returns the account's GECOS display name (e.g. "muqsit") when one is
+#      set, not the real login username ("hermes") that the file is actually
+#      keyed by (and that the write path already correctly used) -- so the
+#      lookup silently missed on any account with a GECOS name set. Patched
+#      to use `greeter.username.value` instead, matching the write path.
+#      Matches upstream apognu/tuigreet#145 (still open as of this writing).
+command = "/usr/local/bin/tuigreet/tuigreet -x /usr/share/xsessions -s /usr/share/wayland-sessions --user-menu --time -r --remember-user-session --power-reboot 'reboot' --power-shutdown 'poweroff'"
 
 # The user to run the command as. The privileges this user must have depends
 # on the greeter. A graphical greeter may for example require the user to be

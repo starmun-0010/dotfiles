@@ -33,6 +33,19 @@ fi
 . "$HOME/.cargo/env"
 export CARGO_HOME="$HOME/.cargo"
 export GTK_USE_PORTAL=1
-export XDG_CURRENT_DESKTOP=i3
+# XDG_SESSION_DESKTOP is set by logind/greetd per-session (from the
+# .desktop entry's own filename -- "i3" or "hyprland") before this login
+# shell ever starts, so it's a reliable branch key. Previously this was a
+# flat `export XDG_CURRENT_DESKTOP=i3` with no session awareness at all --
+# harmless while i3 was the only session, but wrong the moment a second,
+# Hyprland-sourced login shell went through this same file (Phase 6 of the
+# Hyprland migration): Hyprland's own hyprland.lua just forwards whatever
+# XDG_CURRENT_DESKTOP it inherits via `dbus-update-activation-environment`,
+# so the stale "i3" value was leaking straight into the Hyprland session's
+# systemd/dbus environment.
+case "$XDG_SESSION_DESKTOP" in
+	hyprland) export XDG_CURRENT_DESKTOP=Hyprland ;;
+	*) export XDG_CURRENT_DESKTOP=i3 ;;
+esac
 export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
 

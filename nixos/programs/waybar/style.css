@@ -1,0 +1,71 @@
+/* Catppuccin Mocha -- same hex values as nixos/programs/rofi/config.rasi
+ * and nixos/programs/hyprland/hyprland.lua, kept in sync deliberately.
+ * Colors mirror config.hermes's i3bar `colors {}` block (lines 220-230):
+ * focused_workspace -> green, active_workspace -> blue,
+ * inactive_workspace -> subtext0, urgent_workspace -> peach.
+ */
+* {
+  font-family: "FiraCode Nerd Font";
+  font-size: 13px;
+}
+
+window#waybar {
+  background-color: #1e1e2e;
+  color: #cdd6f4;
+}
+
+#workspaces button {
+  padding: 0 10px;
+  min-width: 40px;
+  background-color: #1e1e2e;
+  color: #a6adc8;
+}
+
+#workspaces button.active {
+  color: #89b4fa;
+}
+
+#workspaces button.focused {
+  color: #a6e3a1;
+}
+
+#workspaces button.urgent {
+  background-color: #fab387;
+  color: #1e1e2e;
+}
+
+#clock {
+  color: #cdd6f4;
+}
+
+/* Extra breathing room between weather and battery, beyond the bar's
+ * general 4px module spacing -- i3blocks had these as visually distinct
+ * blocks. */
+#custom-weather {
+  margin-right: 10px;
+}
+
+/* Colors mirror i3blocks/scripts/battery's percentage-based coloring
+ * (its color_10/20/30.../color_charging config vars), ported to
+ * waybar's state classes instead of manual thresholds -- Catppuccin
+ * Mocha red/peach/yellow for critical/warning/charging, base text color
+ * otherwise. */
+#battery {
+  color: #cdd6f4;
+}
+
+#battery.charging {
+  color: #f9e2af;
+}
+
+#battery.warning {
+  color: #fab387;
+}
+
+#battery.critical {
+  color: #f38ba8;
+}
+
+#tray {
+  padding: 0 10px;
+}

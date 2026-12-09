@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Hyprland
+Comment=Dynamic tiling Wayland compositor
+# Wayland sessions get no wrapper from tuigreet (-s/--sessions runs Exec
+# directly, no `env`/shell in between) -- this is exactly the launch
+# command settled on in Phase 0: `start-hyprland`, which self-detects
+# nixGL wrapping via checking for /run/opengl-driver, no manual nixGL
+# prefix needed. Absolute path since it's unverified whether this exec
+# path has ~/.nix-profile/bin on $PATH (see i3.desktop's comment; with no
+# wrapper here there's not even an `env` available to fall back on).
+Exec=/home/hermes/.nix-profile/bin/start-hyprland
+Type=Application

@@ -17,17 +17,79 @@
     ddrescue
     udiskie
     slack
+    bitwarden-desktop
+    bitwarden-cli
     acpilight
     dunst
+    # Hyprland's brightness-key replacement for xbacklight (Phase 5):
+    # writes directly to /sys backlight, no X11/xbacklight dependency.
+    brightnessctl
     arandr
     glibcLocales
     nixgl.auto.nixGLDefault
-    postman
+    # nixpkgs lags upstream Postman; pin newer src here. Drop this override
+    # once nixpkgs' postman.version >= the version below.
+    (postman.overrideAttrs (old: rec {
+      version = "12.39.1";
+      # 12.39 bundles resources/data/postman-cli (a node app). nixpkgs'
+      # postFixup patchelfs every file matching postman / *.node / *.so*, which
+      # now hits its bin/postman shell script and zod's *.source.ts -> build
+      # dies with "patchelf: not an ELF executable". Skip that subtree.
+      postFixup = builtins.replaceStrings
+        [ "find $out/share/postman -type f" ]
+        [ "find $out/share/postman -type f -not -path '*/postman-cli/*'" ]
+        old.postFixup;
+      src = fetchurl {
+        name = "postman-${version}.tar.gz";
+        url = "https://dl.pstmn.io/download/version/${version}/linux64";
+        hash = "sha256-pvtkzVgeJqX6kfbUcJLoxWrVstUB0Hj+YuV6zNPhB2U=";
+      };
+    }))
+    chromium
     i3
+    hyprland
+    # hyprlock deliberately NOT here (Phase 4 amendment, see
+    # HYPRLAND_PHASES.md Phase 4 Handoff): nixpkgs' hyprlock links Nix's
+    # own linux-pam, which cannot do local password auth at all on a
+    # non-NixOS host (no working unix_chkpwd path, no @include support --
+    # a documented nixpkgs-on-non-NixOS limitation, not fixable via config).
+    # Installed instead from ppa:cppiber/hyprland (0.9.6-1ppa1 for noble,
+    # matching this repo's nix version exactly), which links the system's
+    # real libpam and Just Works with the existing /etc/pam.d/hyprlock.
+    # hypridle/hyprpaper stay on nix -- neither does its own PAM auth.
+    hypridle
+    hyprpaper
+    waybar
+    # Phase 2 discovery: rofi ($mod+D), flameshot ($mod+Shift+S, both
+    # Phase 1 binds) and lxpolkit (this phase's polkit agent) are all
+    # XWayland apps, but nixpkgs' `hyprland` derivation does not pull in
+    # `xwayland` as a runtime dependency on its own -- confirmed via
+    # `nix-store -q --references` on the installed hyprland closure
+    # returning zero built xwayland package (only unbuilt .drv files
+    # existed anywhere in the store). Without it, no XWayland client can
+    # ever connect; the resulting failure is silent (no Hyprland log line,
+    # no configerrors, no crash report -- the client just exits, same
+    # class of "trust hyprctl state, not app output" trap Phase 0/1 hit).
+    xwayland
   ];
   home.sessionVariables = {
     LOCALES_ARCHIVE = "${pkgs.glibcLocales}/lib/locale/locale-archive";
     LANG = "en_US.UTF-8";
+  };
+
+  # Flagged as a known gap back in Phase 0 of the Hyprland migration
+  # (xdg-desktop-portal-hyprland not installed yet) -- turned out to be
+  # load-bearing sooner than expected: without a portal backend
+  # registered, any GTK app's (e.g. waybar's) first dbus call that touches
+  # org.freedesktop.portal.Desktop blocks for ~25s waiting on a service
+  # that was never going to appear, then times out. `xdg.portal.enable`
+  # is home-manager's standalone (non-NixOS) equivalent of the system
+  # module -- installs the `xdg-desktop-portal` frontend plus the
+  # Hyprland-native backend and wires up the systemd user service.
+  xdg.portal = {
+    enable = true;
+    extraPortals = [ pkgs.xdg-desktop-portal-hyprland ];
+    config.common.default = "*";
   };
 
   # Auto-switch monitor layout on hotplug instead of re-running xrandr by

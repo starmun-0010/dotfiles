@@ -111,6 +111,15 @@ then
 ACTION=="add", SUBSYSTEM=="backlight", KERNEL=="intel_backlight", RUN+="/usr/bin/chmod 777 /sys/class/backlight/intel_backlight/brightness"
 ' | sudo tee /etc/udev/rules.d/backlight.rules
 fi
+
+# autorandr hotplug: on DRM change events, ask the user systemd instance to
+# run autorandr.service. Content lives in the repo, so symlink it in the
+# same way as xorg.conf/awsvpnclient.service below, rather than inlining it
+# with `tee` like the rules above.
+if ! [ -L "/etc/udev/rules.d/40-monitor-hotplug.rules" ] || ! [ -e "/etc/udev/rules.d/40-monitor-hotplug.rules" ];
+then
+	sudo ln -sfn "$PWD/programs/autorandr/40-monitor-hotplug.rules" "/etc/udev/rules.d/40-monitor-hotplug.rules"
+fi
 if ! command -v cargo &> /dev/null 
 then
 	curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y 
@@ -152,6 +161,27 @@ then
         sudo ln -sf "$PWD/programs/greetd/config.toml" "/etc/greetd/config.toml"
 fi
 
+# Phase 6: tuigreet session picker. Neither directory exists on this
+# machine by default -- created here (root-owned) so the .desktop entries
+# below can be discovered by tuigreet's -x/-s flags.
+if ! [ -d "/usr/share/xsessions" ]; then
+	sudo mkdir -p /usr/share/xsessions
+fi
+
+if ! [ -L "/usr/share/xsessions/i3.desktop" ] || ! [ -e "/usr/share/xsessions/i3.desktop" ];
+then
+	sudo ln -sf "$PWD/programs/greetd/i3.desktop" "/usr/share/xsessions/i3.desktop"
+fi
+
+if ! [ -d "/usr/share/wayland-sessions" ]; then
+	sudo mkdir -p /usr/share/wayland-sessions
+fi
+
+if ! [ -L "/usr/share/wayland-sessions/hyprland.desktop" ] || ! [ -e "/usr/share/wayland-sessions/hyprland.desktop" ];
+then
+	sudo ln -sf "$PWD/programs/greetd/hyprland.desktop" "/usr/share/wayland-sessions/hyprland.desktop"
+fi
+
 if ! [ -L "$HOMR/.profile" ] || ! [ -e "$HOME/.profile" ]; 
 then
 	ln -sf "$PWD/programs/bash/.profile" "$HOME/.profile"
@@ -177,12 +207,26 @@ then
 	ln -sfn "$PWD/programs/nushell" "$HOME/.config/nushell"
 fi
 
-if ! [ -L "$HOME/.config/wezterm" ] || ! [ -e "$HOME/.config/wezterm" ]; 
+if ! [ -L "$HOME/.config/wezterm" ] || ! [ -e "$HOME/.config/wezterm" ];
 then
 	ln -sfn "$PWD/programs/wezterm" "$HOME/.config/wezterm"
 fi
 
-#if ! [ -L "$HOME/.config/picom" ] || ! [ -e "$HOME/.config/picom" ]; 
+# useX11LegacyScreenshot=true makes flameshot bypass xdg-desktop-portal's
+# Screenshot interface (no backend on this machine implements it outside
+# Hyprland's xdg-desktop-portal-hyprland) and grab X11 directly instead --
+# ignored on Wayland per the setting's own tooltip text, so safe to share
+# with the Hyprland session unchanged.
+if ! [ -d "$HOME/.config/flameshot" ]; then
+	mkdir "$HOME/.config/flameshot"
+fi
+
+if ! [ -L "$HOME/.config/flameshot/flameshot.ini" ] || ! [ -e "$HOME/.config/flameshot/flameshot.ini" ];
+then
+	ln -sfn "$PWD/programs/flameshot/flameshot.ini" "$HOME/.config/flameshot/flameshot.ini"
+fi
+
+#if ! [ -L "$HOME/.config/picom" ] || ! [ -e "$HOME/.config/picom" ];
 #then
 #	ln -sfn "$PWD/programs/picom" "$HOME/.config/picom"
 #fi

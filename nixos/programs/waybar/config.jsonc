@@ -1,0 +1,103 @@
+// waybar config -- replaces i3bar+i3blocks (config.hermes lines 208-231).
+// Only the visual chrome from the i3 `bar {}` block is ported here
+// (workspaces, font, tray, hide/show) -- i3blocks' actual status content
+// (whatever scripts it ran) is out of scope for this phase, not given in
+// the files this phase was told to read.
+{
+  // "overlay" (not "top") so the bar still draws above a fullscreen
+  // client's surface on the rare occasion it's shown while one is active
+  // (see hyprland.lua's fullscreen-hide sync -- wlr-layer-shell's "top"
+  // layer sits below fullscreen content, "overlay" doesn't).
+  "layer": "overlay",
+  "position": "bottom",
+  "height": 28,
+  "spacing": 4,
+  "margin-bottom": 0,
+  // Default `true` reserves an exclusive zone the size of the bar, so
+  // every hide/show cycle (mod hold-to-peek, mod+M, fullscreen) resized
+  // every tiled window to fill/avoid that strip -- visible as windows
+  // "jumping" on each toggle. false makes it a pure overlay that floats
+  // on top without disturbing layout, matching what a frequently
+  // shown/hidden bar needs (fullscreen windows were never affected
+  // either way, since they ignore exclusive zones entirely).
+  "exclusive": false,
+
+  // Repurposed from their defaults (toggle / reload) to explicit
+  // show/hide so hyprland.lua's visibility triggers (mod+M pin, mod
+  // hold-to-peek) can each just state what they want and fire-and-forget
+  // -- no shared "is it currently visible" state to track and desync
+  // between them.
+  "on-sigusr1": "show",
+  "on-sigusr2": "hide",
+
+  "modules-left": ["hyprland/workspaces"],
+  "modules-center": ["clock"],
+  "modules-right": ["hyprland/submap", "custom/weather", "battery", "tray"],
+
+  // config.hermes `strip_workspace_numbers yes` -- show the "N:" icon
+  // names, not the raw workspace string.
+  // workspaces 1/5/8/9/10 use a `name:N:` prefix (see hyprland.lua) for
+  // Nerd Font icons, which makes Hyprland assign them negative IDs in
+  // creation order instead of numeric order -- waybar's default sort-by
+  // (compositor ID) then shows workspaces in launch order, not numeric
+  // order. sort-by "number" parses the leading digit out of {name} instead.
+  "hyprland/workspaces": {
+    "format": "{name}",
+    "on-click": "activate",
+    "sort-by": "number"
+  },
+
+  // Phase 5: replaces i3's `binding_mode` bar-color segment (config.hermes
+  // line 229) and the nav-indicator script's old `i3-msg bar hidden_state
+  // show/hide` push -- Hyprland's own submap-change IPC event drives this
+  // waybar module natively, so the kanata nav-indicator script only needs
+  // to fire the submap dispatch itself (see nixos/programs/kanata/scripts/
+  // nav-indicator); this module reads Hyprland's own state directly and
+  // shows nothing when no submap is active. Confirmed live this phase (see
+  // HYPRLAND_PHASES.md Phase 5 Handoff): shows "resize" while in the
+  // resize submap and "nav" while in the nav submap, empty otherwise.
+  "hyprland/submap": {
+    "format": "{}",
+    "tooltip": false
+  },
+
+  "clock": {
+    "format": "{:%H:%M   %a %d %b}"
+  },
+
+  // Port of nixos/programs/i3blocks/config's [weather] block (same
+  // wttr.in one-liner, same 3600s interval) -- waybar has no native
+  // weather module, so this stays a custom/exec module rather than the
+  // native battery module below.
+  "custom/weather": {
+    "exec": "curl -Ss 'https://wttr.in/islamabad?0&T&Q' | cut -c 16- | head -2 | xargs echo",
+    "interval": 3600,
+    "tooltip": false
+  },
+
+  // Replaces i3blocks' scripts/battery (a python/acpi FontAwesome
+  // script) -- waybar has a native battery module that reads
+  // /sys/class/power_supply directly (BAT0 here), no script needed.
+  // Same 30s interval as the original block.
+  "battery": {
+    "interval": 30,
+    "states": {
+      "warning": 30,
+      "critical": 15
+    },
+    // Same FontAwesome glyphs as i3blocks/scripts/battery's FA_LIGHTNING
+    // (charging) and level-based battery icons below -- a prior edit
+    // here silently produced empty strings instead of the actual
+    // glyphs; confirmed via a raw codepoint check (not just visual
+    // inspection) that these ones landed correctly.
+    "format": "{icon} {capacity}%",
+    "format-charging": " {capacity}%",
+    "format-icons": ["", "", "", "", ""],
+    "tooltip-format": "{timeTo}"
+  },
+
+  "tray": {
+    "icon-size": 16,
+    "spacing": 8
+  }
+}

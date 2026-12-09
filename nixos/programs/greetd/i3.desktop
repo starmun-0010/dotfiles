@@ -1,0 +1,27 @@
+[Desktop Entry]
+Name=i3
+Comment=Improved dynamic tiling window manager
+# tuigreet's default --xsession-wrapper is "startx /usr/bin/env", and per
+# `man startx`, giving it a client argument makes it skip ~/.xinitrc
+# entirely (xinit behavior). ~/.xinitrc's actual content is
+# `XDG_SESSION_TYPE=i3 exec dbus-run-session i3` -- i3-session.sh (see
+# that file) replicates that directly so the picker's i3 boots
+# identically to the pre-picker startx path, not a bare `i3` that would
+# lose the private dbus session i3's own config.hermes (lines 17-29) and
+# dunst's dbus activation depend on, and additionally cleans up the
+# DBUS_SESSION_BUS_ADDRESS override on exit (see that file's own comment
+# for why).
+#
+# Exec= here is a single absolute path, not the inline compound command
+# it used to be: `/usr/bin/startx` builds its final `xinit` invocation
+# from an UNQUOTED string variable (`clientargs="$clientargs $1"`, then
+# `xinit "$client" $clientargs -- ...`), so any multi-word argument (e.g.
+# `sh -c "cmd1; cmd2"`) gets silently re-word-split on every space right
+# before xinit runs it, no matter how it's quoted in this file -- found
+# the hard way: `sh -c` ended up only seeing its first word
+# (`XDG_SESSION_TYPE=i3`, a bare assignment) as its whole script, which
+# no-ops with no output and no error, looking exactly like i3 refusing to
+# launch. A script path has nothing left to word-split, which is why the
+# compound logic lives in i3-session.sh instead of inlined here.
+Exec=/src/repos/dotfiles.git/2025/nixos/programs/greetd/i3-session.sh
+Type=Application
