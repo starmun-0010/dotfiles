@@ -1,0 +1,145 @@
+/* waybar style -- phase 3 of arch/MACHINE_PLAN.md, derived from hermes'
+ * nixos/programs/waybar/style.css (which was already modeled on the old
+ * i3bar colors {} block) and adjusted for the 1:1 i3bar port.
+ *
+ * Catppuccin Mocha hexes kept consistent with the rest of the repo
+ * (nixos/programs/rofi/config.rasi, arch/sway/config theme block,
+ * nixos/programs/hyprland/hyprland.lua).
+ *
+ * Mapping of the old i3bar colors {} block (nixos/programs/i3/config
+ * lines 215-225) onto the CSS classes sway/workspaces ACTUALLY emits in
+ * waybar 0.16 (verified against waybar-sway-workspaces(5) + the 0.16.0
+ * source; sway 1.12's IPC tree has no "visible" workspace flag):
+ *   focused_workspace  $base $base $green   -> button.focused  green text
+ *   active_workspace   $base $base $blue    -> NO faithful equivalent
+ *                                              (see .visible note below)
+ *   inactive_workspace $base $base $subtext0-> button base color #a6adc8
+ *                                              (the default state)
+ *   urgent_workspace   $peach $peach $base  -> button.urgent peach bg
+ *   binding_mode       $base $base $mauve   -> #mode mauve text
+ *   background $base / statusline $text     -> window#waybar
+ */
+
+* {
+  /* i3bar: `font pango:FiraCode Nerd Font 13`. ttf-firacode-nerd is
+   * installed system-wide (18 fontconfig registrations confirmed).
+   * Minor nuance, flagged: pango's bare "13" is POINTS (~17px at 96dpi),
+   * while CSS font-size is px -- 13px renders slightly smaller than the
+   * old bar's glyphs. Task spec pins 13px (hermes precedent); bump to
+   * ~16-17px if the old bar's text size is missed. */
+  font-family: "FiraCode Nerd Font";
+  font-size: 13px;
+}
+
+window#waybar {
+  /* i3bar --transparency: the old bar's $base background was translucent
+   * instead of opaque #1e1e2e. $base = #1e1e2e = rgb(30,30,46); alpha
+   * 0.8 picked per task guidance (~0.8) -- FLAG: eyeball-tunable (the
+   * exact i3bar alpha was never measured; 0.8 = mostly opaque with the
+   * wallpaper ghosting through, matching the old bar's feel). */
+  background-color: rgba(30, 30, 46, 0.8);
+
+  /* statusline $text (#cdd6f4) -- default text color for everything
+   * without a more specific rule (clock, tray-adjacent text, ...). */
+  color: #cdd6f4;
+
+  /* No padding rule: i3bar's `padding 10px 0` is 10px TOP/BOTTOM and 0
+   * left/right (i3 userguide 5.19 two-value syntax = vertical first --
+   * see config.jsonc height comment). The vertical breathing room is
+   * carried by the 32px bar height (13px text centered ~9-10px from each
+   * edge, approximating the old 10px), and 0 left/right means NO CSS
+   * padding here -- content starts at the screen edges like the old bar
+   * (workspace buttons' own 10px side padding + min-width keep text off
+   * the literal edge). FLAG: if a CSS-convention reading (10px sides)
+   * was intended instead, add `padding: 0 10px;` here. */
+}
+
+#workspaces button {
+  /* hermes' values kept: i3bar's workspace buttons had internal padding,
+   * and `workspace_min_width 40` -> min-width 40px (short names like "2"
+   * get centered in a 40px button, exactly i3bar's behavior). */
+  padding: 0 10px;
+  min-width: 40px;
+
+  /* DEVIATION from hermes (which used opaque #1e1e2e here): the bar
+   * background is now translucent, so opaque button backgrounds would
+   * show as solid patches over it. Transparent lets the bar's rgba show
+   * through uniformly -- urgent keeps its own opaque peach bg below,
+   * like i3bar drew it. */
+  background-color: transparent;
+
+  /* inactive_workspace $subtext0 (#a6adc8): i3 painted EVERY non-focused
+   * non-urgent workspace button in this color, and sway/workspaces emits
+   * no state class for plain unfocused workspaces -- so #a6adc8 lives
+   * here, as the default button text color. (Task asked where #a6adc8
+   * still applies: this is its faithful home -- clock/mode text use the
+   * statusline $text / binding_mode $mauve colors instead.) */
+  color: #a6adc8;
+}
+
+/* focused_workspace $base $base $green: base bg (invisible against the
+ * bar -- our buttons are transparent) + green text. */
+#workspaces button.focused {
+  color: #a6e3a1;
+}
+
+/* urgent_workspace $peach $peach $base: peach bg + base text (hermes
+ * had the identical mapping). */
+#workspaces button.urgent {
+  background-color: #fab387;
+  color: #1e1e2e;
+}
+
+/* active_workspace ($blue #89b4fa, visible-but-unfocused) -- DELIBERATELY
+ * NOT mapped onto sway's .visible class, and the i3bar color is otherwise
+ * LOST under sway (flagged). Reason, verified in waybar 0.16.0 source +
+ * the live sway 1.12 IPC tree: sway's get_tree workspace nodes carry no
+ * "visible" flag at all, so the module adds .visible only via its second
+ * condition -- EMPTY workspaces on an output (source: hasFlag(visible) ||
+ * (output.isString() && noNodes)). Styling .visible blue would paint
+ * every UNUSED workspace blue, which is not i3bar's uniform-subtext0 look
+ * for unfocused workspaces. If a blue "free workspace" highlight is
+ * wanted instead, uncomment: */
+/* #workspaces button.visible { color: #89b4fa; } */
+
+/* .empty fires on the same condition as .visible here (empty workspace on
+ * an output); .persistent only applies with persistent-workspaces (unused
+ * in this config). Neither styled -- i3bar had no empty/persistent
+ * distinction. */
+
+#clock {
+  /* statusline $text -- HH:MM:SS tick, {:%T} + interval 5 in config. */
+  color: #cdd6f4;
+}
+
+/* sway/mode -- replaces i3bar's binding_mode segment ($base $base $mauve):
+ * mauve text showing "resize"/"nav" while a mode is active, empty in
+ * default mode. CSS id #mode per waybar-sway-mode(5) STYLE section.
+ * (i3's workspace_min_width also sized the binding-mode indicator; not
+ * reproduced -- see config.jsonc sway/mode comment.) */
+#mode {
+  color: #cba6f7;
+}
+
+/* i3blocks [weather] block's per-block color=#A4C2F4 -- deliberately NOT
+ * catppuccin text (plan: "i3blocks per-block color, not catppuccin
+ * text"). The margins are the ":|:" separator approximation: i3bar drew
+ * the separator_symbol ":|:" between status blocks; waybar has no native
+ * separator, so 10px margins on each side of the weather block stand in
+ * for the glyph's visual gap between mode|weather and weather|tray
+ * (global spacing is 0 -- tight like i3bar's blocks). FLAG:
+ * visual-tuning item; a literal ":|:" would need format suffixes, which
+ * misbehave when sway/mode is empty (default). */
+#custom-weather {
+  color: #A4C2F4;
+  margin: 0 10px;
+}
+
+/* #tray: NO rule here on purpose. hermes had `#tray { padding: 0 10px }`
+ * -- dropped for the 1:1 port: old i3bar's `tray_padding 0` meant no
+ * padding around the tray or between icons (sway-bar(5)/i3 userguide:
+ * tray_padding surrounds the tray on all sides AND goes between items,
+ * default 2). Icon spacing 0 is set in config.jsonc; the right-edge
+ * inset is 0 like i3bar's 0 left/right padding. FLAG: judgment call --
+ * if abutting icons look cramped, raise tray spacing in config.jsonc
+ * (hermes used 8) rather than re-adding module padding. */

@@ -1,0 +1,170 @@
+// waybar config -- phase 3 of arch/MACHINE_PLAN.md: the 1:1 replacement of
+// this machine's old i3bar + i3blocks status content. Spec: MACHINE_PLAN.md's
+// "1:1 with i3 + i3bar (direction from user)" section; source of truth is the
+// bar {} block in nixos/programs/i3/config (lines 203-226) +
+// nixos/programs/i3blocks/config. Style companion: arch/waybar/style.css
+// (derived from hermes' nixos/programs/waybar/style.css, which was already
+// modeled on the i3bar colors {} block).
+//
+// Every option name below was verified against the locally installed
+// waybar 0.16.0 man pages (waybar(5), waybar-sway-workspaces(5),
+// waybar-sway-mode(5), waybar-clock(5), waybar-tray(5), waybar-custom(5))
+// and, where the man pages were ambiguous, the waybar 0.16.0 source
+// (src/modules/sway/workspaces.cpp, src/modules/custom.cpp,
+// src/util/command_line_stream.cpp). Judgment calls are flagged inline with
+// FLAG: and summarized in the phase-3 report.
+{
+  // BOTTOM -- deliberate deviation from the old rice, user decision
+  // 2026-12-09 (after seeing the top bar live). The old bar {} set no
+  // position -> i3bar defaulted to TOP, and the first port followed that;
+  // the user preferred bottom (hermes precedent). Everything else stays
+  // 1:1 with the old bar.
+  "position": "bottom",
+
+  // layer "top" (NOT hermes' "overlay"): wlr-layer-shell's "top" layer sits
+  // below fullscreen surfaces, so a fullscreen window covers the bar --
+  // exactly i3bar's behavior (plan: "use layer 'top' (not hermes' 'overlay')
+  // for 1:1"). hermes chose "overlay" to keep its bar above Hyprland
+  // fullscreen clients; that need doesn't exist here.
+  "layer": "top",
+
+  // Height of the old bar = font 13 + vertical padding. FLAG (eyeball-
+  // tunable, see style.css too): i3's two-value `padding` syntax is
+  // <top/bottom> <left/right> -- i3 userguide section 5.19 documents
+  // `padding 2px 0` as "2px top/bottom padding, no left/right padding",
+  // corroborated by i3#5476 where `padding 0 64` was HORIZONTAL padding.
+  // So the old bar's `padding 10px 0` was 10px TOP/BOTTOM -- a ~37-40px
+  // tall bar, not the CSS-convention reading (10px sides) one might assume.
+  // The task spec says ~28-32px, so 32 (top of the range) is the closest
+  // honest value; bump to ~36-38 if the old bar's height is missed.
+  "height": 32,
+
+  // 0 = i3bar's tight packing: i3bar separated blocks ONLY with the
+  // separator_symbol ":|:" glyph, no extra gap. waybar has no native
+  // separators; per-module margins in style.css approximate the glyph's
+  // visual spacing. FLAG: visual-tuning item (separator approach).
+  "spacing": 0,
+
+  // DEVIATION from i3bar (flagged per task): i3bar was an exclusive dock --
+  // it reserved space, so windows never drew under it. exclusive:false
+  // (hermes-proven reasoning) requests no exclusive zone: show/hide toggles
+  // don't resize/jump every tiled window. Trade-off: while the bar IS
+  // shown, windows extend underneath it and the bar covers the top strip
+  // instead of pushing windows down. mod+m toggles the bar frequently, so
+  // no-jump wins over dock behavior.
+  "exclusive": false,
+
+  // i3bar's `mode hide` -> the bar starts hidden. Option name verified in
+  // waybar(5): it is "start_hidden" -- there is NO "hidden-state" option in
+  // 0.16 (the comments in arch/sway/config and toggle-bar.sh predate this
+  // verification and still say "hidden-state"; they're cosmetic, nothing
+  // reads them). mod+m runs arch/sway/scripts/toggle-bar.sh, which tracks
+  // state in $XDG_RUNTIME_DIR/sway-bar-hidden (seeded by arch/sway/config's
+  // `exec ... touch`) and fires the SIGUSR1/SIGUSR2 hooks below.
+  "start_hidden": true,
+
+  // Explicit show/hide, NOT toggle -- same reasoning as hermes: idempotent
+  // signals can't desync, and the toggle script states what it wants
+  // outright. Hook values (show/hide/toggle/reload/noop) verified in
+  // waybar(5)'s signal section.
+  "on-sigusr1": "show",
+  "on-sigusr2": "hide",
+
+  // Left: workspace buttons. all-outputs true so BOTH monitors' bars show
+  // the full "N:" workspace list -- old i3bar had no per-bar workspace
+  // filtering (every i3bar instance listed every workspace), and this
+  // machine has 2 outputs. FLAG: judgment call (task/plan don't mention it,
+  // derived from i3bar behavior + live dual-output setup); delete for
+  // per-output bars showing only their own output's workspaces. Note:
+  // workspaces appear once created (sway creates on demand) -- same as old
+  // i3bar; no persistent-workspaces needed.
+  "modules-left": ["sway/workspaces"],
+
+  // Center clock per the task spec (hermes precedent) -- a deviation from
+  // i3bar, which right-aligned the status_command output; fixed-center
+  // (default true) keeps the clock mid-bar.
+  "modules-center": ["clock"],
+
+  // Right: mode indicator (replaces i3bar's binding_mode segment, colors{}
+  // line 224), weather (i3blocks [weather] block), tray. NO battery module
+  // -- desktop, no battery (plan: battery DROPPED; i3blocks [battery]
+  // excluded).
+  "modules-right": ["sway/mode", "custom/weather", "tray"],
+
+  "sway/workspaces": {
+    // FLAG (verified in waybar 0.16.0 source, src/modules/sway/workspaces.cpp
+    // update()): sway/workspaces' {name} is the portion AFTER the first colon
+    // (trimWorkspaceName = name.substr(name.find(':') + 1)) -- for
+    // "1:\uf269" it renders just the icon, HIDING the "1:". The task/plan said
+    // format "{name}" (hermes' hyprland/workspaces {name} = full workspace
+    // name), but the spec here is "the bar shows these names" (the literal
+    // "N:" names; Nerd Font icons on 1/5/8/9/10 -- codepoints U+F269,
+    // U+F2DA, U+E7AD U+F120, U+F1D8, U+E8A4, see arch/sway/config bindsyms)
+    // -> {value} = the full workspace name as defined by sway. (The old i3bar
+    // went the other way: `strip_workspace_numbers yes` showed only the
+    // post-colon part -- the plan/task deliberately chose showing the full
+    // "N:" names instead.)
+    "format": "{value}",
+
+    // Ordering: NEITHER alphabetical_sort NOR custom-sort. Default sort is
+    // sway's workspace NUMBER (source: the module assigns each workspace
+    // sort=num from sway's IPC "num" field and orders by it; sway parses
+    // the leading digits of the name -- live-tree verified: "1:\uf269" has
+    // num=1, "4" has num=4) -> exact 1,2,...,9,10 order, matching i3bar.
+    // alphabetical_sort would put "10:" right after "1:" (lexicographic);
+    // custom-sort is only needed for unnumbered/persistent workspaces or
+    // to override -- not the case here.
+    // (Click-to-switch needs no on-click option: sway/workspaces has none --
+    // the module sends the workspace-switch IPC itself on button press,
+    // unlike hermes' hyprland/workspaces which needed "on-click":"activate".)
+    "all-outputs": true
+  },
+
+  // i3blocks [time]: `date +%T`, interval 5 -> waybar clock {:%T}
+  // (HH:MM:SS, same as %T) at interval 5 (the default 60 would not tick
+  // seconds like the old bar).
+  "clock": {
+    "format": "{:%T}",
+    "interval": 5
+  },
+
+  // sway/mode: shows the active sway binding mode ("resize" via mod+r,
+  // "nav" via the kanata nav-indicator's `swaymsg mode nav` in phase 6),
+  // empty in default mode. Replaces i3bar's binding_mode segment
+  // (colors{}: binding_mode $base $base $mauve -> mauve text in style.css,
+  // id #mode per waybar-sway-mode(5)). Small behavioral note: i3's
+  // binding_mode indicator timed out after a few seconds; sway/mode shows
+  // the mode for its whole duration (no timeout option exists).
+  // NOTE: i3's workspace_min_width also applied to the binding-mode
+  // indicator; NOT reproduced here -- waybar renders the empty module as a
+  // permanent min-width gap in default mode, which i3bar did not have.
+  "sway/mode": {
+    "format": "{}",
+    "tooltip": false
+  },
+
+  // Port of nixos/programs/i3blocks/config's [weather] block: the EXACT
+  // same curl one-liner (wttr.in Islamabad, current weather only, 2 lines
+  // joined by xargs echo), same 3600s interval. Runs via /bin/sh -c
+  // (verified: waybar's util::command::LineStream spawns {"/bin/sh","-c",cmd}),
+  // so the pipes work as-is. tooltip false per task (i3blocks had no
+  // hover). Battery: deliberately absent (desktop machine).
+  "custom/weather": {
+    "exec": "curl -Ss 'https://wttr.in/islamabad?0&T&Q' | cut -c 16- | head -2 | xargs echo",
+    "interval": 3600,
+    "tooltip": false
+  },
+
+  // Tray: icon-size 16 per task. spacing 0 tuned to old i3bar's
+  // `tray_padding 0` -- sway-bar(5)/i3 userguide: tray_padding surrounds
+  // the tray on all sides AND goes between icons (default 2), so 0 =
+  // icons touch, tray hugs the bar edge. FLAG: judgment call -- 0 is the
+  // literal 1:1 but icons abut; hermes used 8. The right-edge inset comes
+  // from i3bar's own 0 left/right padding (see height comment), so no
+  // extra module padding here (hermes' `#tray { padding: 0 10px }` was
+  // dropped -- style.css).
+  "tray": {
+    "icon-size": 16,
+    "spacing": 0
+  }
+}
