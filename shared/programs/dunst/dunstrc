@@ -1,7 +1,7 @@
 # See dunst(5) for all configuration options
 #
 # Catppuccin Mocha theme, to stay consistent with the rest of the
-# rice (see nixos/programs/rofi/config.rasi, starship.toml, wezterm.lua).
+# rice (see shared/programs/rofi/config.rasi, starship.toml, wezterm.lua).
 
 [global]
     ### Display ###

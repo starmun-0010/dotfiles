@@ -70,7 +70,7 @@ if ! [ -f "$HOME/.config/nix/nix.conf" ]; then
 	if ! [ -d "$HOME/.config/nix" ]; then
 		mkdir ~/.config/nix
 	fi
-	cp ./programs/nix/nix.conf ~/.config/nix/nix.conf
+	cp ./../shared/programs/nix/nix.conf ~/.config/nix/nix.conf
 fi
 
 if [ -e '/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh' ]; then
@@ -118,7 +118,7 @@ fi
 # with `tee` like the rules above.
 if ! [ -L "/etc/udev/rules.d/40-monitor-hotplug.rules" ] || ! [ -e "/etc/udev/rules.d/40-monitor-hotplug.rules" ];
 then
-	sudo ln -sfn "$PWD/programs/autorandr/40-monitor-hotplug.rules" "/etc/udev/rules.d/40-monitor-hotplug.rules"
+	sudo ln -sfn "$PWD/../shared/programs/autorandr/40-monitor-hotplug.rules" "/etc/udev/rules.d/40-monitor-hotplug.rules"
 fi
 if ! command -v cargo &> /dev/null 
 then
@@ -158,7 +158,7 @@ fi
 
 if ! [ -L "/etc/greetd/config.toml" ] || ! [ -e "/etc/greetd/config.toml" ];
 then
-        sudo ln -sf "$PWD/programs/greetd/config.toml" "/etc/greetd/config.toml"
+        sudo ln -sf "$PWD/../shared/programs/greetd/config.toml" "/etc/greetd/config.toml"
 fi
 
 # Phase 6: tuigreet session picker. Neither directory exists on this
@@ -170,7 +170,7 @@ fi
 
 if ! [ -L "/usr/share/xsessions/i3.desktop" ] || ! [ -e "/usr/share/xsessions/i3.desktop" ];
 then
-	sudo ln -sf "$PWD/programs/greetd/i3.desktop" "/usr/share/xsessions/i3.desktop"
+	sudo ln -sf "$PWD/../shared/programs/greetd/i3.desktop" "/usr/share/xsessions/i3.desktop"
 fi
 
 if ! [ -d "/usr/share/wayland-sessions" ]; then
@@ -179,37 +179,37 @@ fi
 
 if ! [ -L "/usr/share/wayland-sessions/hyprland.desktop" ] || ! [ -e "/usr/share/wayland-sessions/hyprland.desktop" ];
 then
-	sudo ln -sf "$PWD/programs/greetd/hyprland.desktop" "/usr/share/wayland-sessions/hyprland.desktop"
+	sudo ln -sf "$PWD/../shared/programs/greetd/hyprland.desktop" "/usr/share/wayland-sessions/hyprland.desktop"
 fi
 
 if ! [ -L "$HOMR/.profile" ] || ! [ -e "$HOME/.profile" ]; 
 then
-	ln -sf "$PWD/programs/bash/.profile" "$HOME/.profile"
+	ln -sf "$PWD/../shared/programs/bash/.profile" "$HOME/.profile"
 fi
 
 if ! [ -L "$HOME/.config/nvim" ] || ! [ -e "$HOME/.config/nvim" ]; 
 then
-	ln -sfn "$PWD/programs/nvim" "$HOME/.config/nvim"
+	ln -sfn "$PWD/../shared/programs/nvim" "$HOME/.config/nvim"
 fi
 
 if ! [ -L "$HOME/.config/kanata" ] || ! [ -e "$HOME/.config/kanata" ]; 
 then
-	ln -sfn "$PWD/programs/kanata" "$HOME/.config/kanata"
+	ln -sfn "$PWD/../shared/programs/kanata" "$HOME/.config/kanata"
 fi
 
 if ! [ -L "$HOME/.config/zellij" ] || ! [ -e "$HOME/.config/zellij" ]; 
 then
-	ln -sfn "$PWD/programs/zellij" "$HOME/.config/zellij"
+	ln -sfn "$PWD/../shared/programs/zellij" "$HOME/.config/zellij"
 fi
 
 if ! [ -L "$HOME/.config/nushell" ] || ! [ -e "$HOME/.config/nushell" ]; 
 then
-	ln -sfn "$PWD/programs/nushell" "$HOME/.config/nushell"
+	ln -sfn "$PWD/../shared/programs/nushell" "$HOME/.config/nushell"
 fi
 
 if ! [ -L "$HOME/.config/wezterm" ] || ! [ -e "$HOME/.config/wezterm" ];
 then
-	ln -sfn "$PWD/programs/wezterm" "$HOME/.config/wezterm"
+	ln -sfn "$PWD/../shared/programs/wezterm" "$HOME/.config/wezterm"
 fi
 
 # useX11LegacyScreenshot=true makes flameshot bypass xdg-desktop-portal's
@@ -223,26 +223,26 @@ fi
 
 if ! [ -L "$HOME/.config/flameshot/flameshot.ini" ] || ! [ -e "$HOME/.config/flameshot/flameshot.ini" ];
 then
-	ln -sfn "$PWD/programs/flameshot/flameshot.ini" "$HOME/.config/flameshot/flameshot.ini"
+	ln -sfn "$PWD/../shared/programs/flameshot/flameshot.ini" "$HOME/.config/flameshot/flameshot.ini"
 fi
 
 #if ! [ -L "$HOME/.config/picom" ] || ! [ -e "$HOME/.config/picom" ];
 #then
-#	ln -sfn "$PWD/programs/picom" "$HOME/.config/picom"
+#	ln -sfn "$PWD/../shared/programs/picom" "$HOME/.config/picom"
 #fi
 
 if ! [ -L "$HOME/.bash_profile" ] || ! [ -e "$HOME/.bash_profile" ];
 then
-	ln -sf "$PWD/programs/bash/.bash_profile" "$HOME/.bash_profile"
+	ln -sf "$PWD/../shared/programs/bash/.bash_profile" "$HOME/.bash_profile"
 fi
 
 if ! [ -L "/etc/X11/xorg.conf.d/20-intel.conf" ] || ! [ -e "/etc/X11/xorg.conf.d/20-intel.conf" ];
 then
-	sudo ln -sfn "$PWD/programs/X11/xorg.conf" "/etc/X11/xorg.conf.d/20-intel.conf"
+	sudo ln -sfn "$PWD/../shared/programs/X11/xorg.conf" "/etc/X11/xorg.conf.d/20-intel.conf"
 fi
 
 if ! [ -L "/etc/systemd/system/awsvpnclient.service" ] || ! [ -e "/etc/systemd/system/awsvpnclient.service" ];
 then
-	sudo ln -sfn "$PWD/programs/awsvpn/awsvpnclient.service" "/etc/systemd/system/awsvpnclient.service"
+	sudo ln -sfn "$PWD/../shared/programs/awsvpn/awsvpnclient.service" "/etc/systemd/system/awsvpnclient.service"
 fi
 

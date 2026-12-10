@@ -23,5 +23,11 @@ Comment=Improved dynamic tiling window manager
 # no-ops with no output and no error, looking exactly like i3 refusing to
 # launch. A script path has nothing left to word-split, which is why the
 # compound logic lives in i3-session.sh instead of inlined here.
-Exec=/src/repos/dotfiles.git/2025/nixos/programs/greetd/i3-session.sh
+#
+# Exec path updated 2026-12-10 for the nixos/programs -> shared/programs
+# promotion (structure debt #1). This is hermes' checkout-rooted absolute
+# path, so the i3 session entry only resolves AFTER hermes pulls the
+# post-move repo -- until then this entry is dead, same window as the
+# ~/.config symlinks hermes.sh re-creates on its next run.
+Exec=/src/repos/dotfiles.git/2025/shared/programs/greetd/i3-session.sh
 Type=Application

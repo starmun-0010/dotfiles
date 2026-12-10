@@ -1,5 +1,5 @@
 -- Hyprland config (Phase 1 of the i3 -> Hyprland migration).
--- Ported from nixos/programs/i3/config.hermes. See nixos/HYPRLAND_MIGRATION.md
+-- Ported from shared/programs/i3/config.hermes. See nixos/HYPRLAND_MIGRATION.md
 -- and nixos/HYPRLAND_PHASES.md (Phase 1 Handoff) for the "why" behind the
 -- deviations from a literal line-by-line port.
 --
@@ -9,8 +9,8 @@
 
 local mod = "SUPER"
 
--- Catppuccin Mocha -- same hex values as programs/rofi/config.rasi and
--- programs/nushell/config.nu, kept in sync deliberately.
+-- Catppuccin Mocha -- same hex values as shared/programs/rofi/config.rasi
+-- and shared/programs/nushell/config.nu, kept in sync deliberately.
 local catppuccin = {
   rosewater = "f5e0dc", flamingo = "f2cdcd", pink = "f5c2e7", mauve = "cba6f7",
   red = "f38ba8", maroon = "eba0ac", peach = "fab387", yellow = "f9e2af",
@@ -301,7 +301,7 @@ hl.config({
 
   -- Phase 2: picom -> Hyprland decoration port. picom ran as a separate
   -- X11 compositor process with its own config file
-  -- (programs/picom/picom.conf); Hyprland's compositor is built in, so all
+  -- (shared/programs/picom/picom.conf); Hyprland's compositor is built in, so all
   -- of this lives here in general config instead of a second process.
   decoration = {
     -- picom `active-opacity = 0.96` / `inactive-opacity = 0.90` -- these
@@ -691,7 +691,7 @@ end)
 -- Hold-to-peek: pressing bare mod (no other key) shows the bar for as
 -- long as it's held, then releasing restores whatever state it was
 -- already tracking towards (the manual pin if set, otherwise fullscreen
--- state). kanata's tabmeta tap-hold (nixos/programs/kanata/kanata.kbd)
+-- state). kanata's tabmeta tap-hold (shared/programs/kanata/kanata.kbd)
 -- is what actually sends this Super_L down/up to Hyprland when the
 -- mapped key is held past its tap threshold.
 --

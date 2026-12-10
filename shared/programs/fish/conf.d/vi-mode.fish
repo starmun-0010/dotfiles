@@ -9,7 +9,7 @@
 # WHY: user request 2026-12-10 ("i want vim mode in the terminal"). The
 # hermes machine gets modal editing from NUSHELL's vi mode plus the
 # PROMPT_INDICATOR_VI_INSERT/NORMAL glyphs in
-# nixos/programs/nushell/env.nu:16-29. This machine's fish ran emacs
+# shared/programs/nushell/env.nu:16-29. This machine's fish ran emacs
 # bindings — no modes at all (probe 2026-12-10: interactive fish reported
 # an empty $fish_key_bindings and $fish_bind_mode=default). Enabling
 # fish_vi_key_bindings here + the mode-aware trailing glyph in
@@ -78,7 +78,7 @@
 # call fish_default_mode_prompt).
 #
 # OUT OF SCOPE (separate asks, not implemented here): zellij's
-# pane-vim-mode plugin (this repo's nixos/programs/zellij/config.kdl
+# pane-vim-mode plugin (this repo's shared/programs/zellij/config.kdl
 # enables no plugins at all — verified by grep), wezterm-level vim
 # navigation (wezterm needs no change for shell vi mode; its config is
 # untouched).

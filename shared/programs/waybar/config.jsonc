@@ -51,7 +51,7 @@
   // line 229) and the nav-indicator script's old `i3-msg bar hidden_state
   // show/hide` push -- Hyprland's own submap-change IPC event drives this
   // waybar module natively, so the kanata nav-indicator script only needs
-  // to fire the submap dispatch itself (see nixos/programs/kanata/scripts/
+  // to fire the submap dispatch itself (see shared/programs/kanata/scripts/
   // nav-indicator); this module reads Hyprland's own state directly and
   // shows nothing when no submap is active. Confirmed live this phase (see
   // HYPRLAND_PHASES.md Phase 5 Handoff): shows "resize" while in the
@@ -65,7 +65,7 @@
     "format": "{:%H:%M   %a %d %b}"
   },
 
-  // Port of nixos/programs/i3blocks/config's [weather] block (same
+  // Port of shared/programs/i3blocks/config's [weather] block (same
   // wttr.in one-liner, same 3600s interval) -- waybar has no native
   // weather module, so this stays a custom/exec module rather than the
   // native battery module below.

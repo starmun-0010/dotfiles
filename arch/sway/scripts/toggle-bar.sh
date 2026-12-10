@@ -29,11 +29,11 @@
 # writes it -- this script (mod+m) stays the state file's sole writer, so
 # the peek can't desync the toggle. A peek press also shows the bar even
 # when this file says "hidden" (peek overrides the pin; hermes-parity, see
-# nixos/programs/hyprland/hyprland.lua:691-718 and arch/sway/config's exec
+# shared/programs/hyprland/hyprland.lua:691-718 and arch/sway/config's exec
 # section).
 #
 # Signals match waybar's hooks (phase-3 arch/waybar config, same as
-# nixos/programs/waybar/config.jsonc): on-sigusr1 = "show", on-sigusr2 =
+# shared/programs/waybar/config.jsonc): on-sigusr1 = "show", on-sigusr2 =
 # "hide" -- explicit, not toggle, so every press states what it wants
 # outright (same reasoning as hermes' hyprland.lua visibility helpers:
 # idempotent signals can't desync).

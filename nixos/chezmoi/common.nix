@@ -75,9 +75,21 @@
     };
   };
 
+  # Wallpapers live in the repo-top `shared/wallpapers/` (OS-agnostic,
+  # promoted out of nixos/ 2026-12-10 -- structure debt #1 in
+  # arch/MACHINE_PLAN.md), NOT under nixos/. The `../../` reaches out of
+  # this flake's subdirectory (nixos/) on purpose: a flake evaluated via
+  # `--flake .` from inside a git repo is treated as a `git+file:` URL
+  # whose source tree is the WHOLE repo (git-filtered), so a subdirectory
+  # flake may reference sibling directories -- intended behavior per
+  # NixOS/nix#4414 (edolstra: "A flake in a subdirectory is allowed to
+  # access other directories in the same input tree"). The symlink TARGET
+  # (~/.config/i3/wallpapers) is unchanged, so i3's feh line and
+  # hyprpaper's preload (both pointing at ~/.config/i3/wallpapers/) keep
+  # working without any edit on their side.
   home.file.wallpaper = {
     enable = true;
-    source = config.lib.file.mkOutOfStoreSymlink ../wallpapers;
+    source = config.lib.file.mkOutOfStoreSymlink ../../shared/wallpapers;
     target = "${config.home.homeDirectory}/.config/i3/wallpapers";
     force = true;
     recursive = true;

@@ -5,7 +5,7 @@ Kanata reports every layer switch over its --port socket (see
 kanata.kbd / common.nix). When the "nav" layer (hjkl -> arrow keys)
 becomes active, this enters the active WM's own "nav" mode/submap so
 its mode-indicator shows "nav" too: i3's bar binding_mode segment,
-Hyprland's waybar `hyprland/submap` module (nixos/programs/waybar/
+Hyprland's waybar `hyprland/submap` module (shared/programs/waybar/
 config.jsonc), or -- on the Arch machine -- sway's `mode "nav"` block
 (arch/sway/config) surfaced by waybar's `sway/mode` module.
 

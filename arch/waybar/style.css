@@ -1,12 +1,12 @@
 /* waybar style -- phase 3 of arch/MACHINE_PLAN.md, derived from hermes'
- * nixos/programs/waybar/style.css (which was already modeled on the old
+ * shared/programs/waybar/style.css (which was already modeled on the old
  * i3bar colors {} block) and adjusted for the 1:1 i3bar port.
  *
  * Catppuccin Mocha hexes kept consistent with the rest of the repo
- * (nixos/programs/rofi/config.rasi, arch/sway/config theme block,
- * nixos/programs/hyprland/hyprland.lua).
+ * (shared/programs/rofi/config.rasi, arch/sway/config theme block,
+ * shared/programs/hyprland/hyprland.lua).
  *
- * Mapping of the old i3bar colors {} block (nixos/programs/i3/config
+ * Mapping of the old i3bar colors {} block (shared/programs/i3/config
  * lines 215-225) onto the CSS classes sway/workspaces ACTUALLY emits in
  * waybar 0.16 (verified against waybar-sway-workspaces(5) + the 0.16.0
  * source; sway 1.12's IPC tree has no "visible" workspace flag):

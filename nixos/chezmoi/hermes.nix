@@ -139,19 +139,23 @@
 
   # i3 config is symlinked directly via home.sh (like i3blocks, kanata,
   # etc.) instead of being rendered here, so editing
-  # nixos/programs/i3/config.hermes takes effect on the next i3 reload
+  # shared/programs/i3/config.hermes takes effect on the next i3 reload
   # without needing a home-manager switch.
 
  home.file.xinitrc = {
    enable = true;
-   source = config.lib.file.mkOutOfStoreSymlink ../programs/xinit/.xinitrc;
+   # Paths reach repo-top `shared/programs/` (promoted out of nixos/
+   # 2026-12-10); `../../` is legal from a subdirectory flake because
+   # `--flake .` copies the whole git repo as the flake source tree
+   # (NixOS/nix#4414, intended behavior).
+   source = config.lib.file.mkOutOfStoreSymlink ../../shared/programs/xinit/.xinitrc;
    target = "${config.home.homeDirectory}/.xinitrc";
    force = true;
  };
 
  home.file.dunstrc = {
    enable = true;
-   source = config.lib.file.mkOutOfStoreSymlink ../programs/dunst/dunstrc;
+   source = config.lib.file.mkOutOfStoreSymlink ../../shared/programs/dunst/dunstrc;
    target = "${config.home.homeDirectory}/.config/dunst/dunstrc";
    force = true;
  };

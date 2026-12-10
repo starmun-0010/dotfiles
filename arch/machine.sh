@@ -45,7 +45,7 @@ install_packages() {
         zoxide bottom
 
     echo "== packages: AUR / manually-installed (pacman -Qm inventory 2026-12-09) =="
-    # kanata: key-remapper + hjkl nav layer (repo: nixos/programs/kanata)
+    # kanata: key-remapper + hjkl nav layer (repo: shared/programs/kanata)
     # apps2samsung-bin / everythingx-bin / nuvio-desktop-bin: were manually
     # installed on this system; included so a rebuild restores them.
     # input-remapper: KEPT (user decision 2026-12-09). Division of labor:
@@ -168,20 +168,20 @@ install_symlinks() {
     link_config "$REPO/arch/sway" "$HOME/.config/sway"
     # Phase 3 (pending): waybar 1:1 i3bar config
     link_config "$REPO/arch/waybar" "$HOME/.config/waybar"
-    # Phase 4: shared configs from nixos/programs/ (OS-agnostic; the
-    # shared/ promotion is tracked as structure debt #1)
-    link_config "$REPO/nixos/programs/rofi"      "$HOME/.config/rofi"
-    link_config "$REPO/nixos/programs/dunst"     "$HOME/.config/dunst"
-    link_config "$REPO/nixos/programs/kanata"    "$HOME/.config/kanata"
-    link_config "$REPO/nixos/programs/nvim"      "$HOME/.config/nvim"
-    link_config "$REPO/nixos/programs/zellij"    "$HOME/.config/zellij"
-    link_config "$REPO/nixos/programs/wezterm"   "$HOME/.config/wezterm"
-    link_config "$REPO/nixos/wallpapers"         "$HOME/.config/wallpapers"
+    # Phase 4: shared configs from repo-top shared/programs/ (OS-agnostic;
+    # promoted out of nixos/ 2026-12-10 -- structure debt #1 done)
+    link_config "$REPO/shared/programs/rofi"      "$HOME/.config/rofi"
+    link_config "$REPO/shared/programs/dunst"     "$HOME/.config/dunst"
+    link_config "$REPO/shared/programs/kanata"    "$HOME/.config/kanata"
+    link_config "$REPO/shared/programs/nvim"      "$HOME/.config/nvim"
+    link_config "$REPO/shared/programs/zellij"    "$HOME/.config/zellij"
+    link_config "$REPO/shared/programs/wezterm"   "$HOME/.config/wezterm"
+    link_config "$REPO/shared/wallpapers"         "$HOME/.config/wallpapers"
     # starship reads ~/.config/starship.toml (a FILE), not the
     # starship/ dir home.sh links — file symlink is the correct target.
     # (Flag: hermes' home.sh links the directory; worth checking there
     # whether STARSHIP_CONFIG is set somewhere or the config never loads.)
-    link_config "$REPO/nixos/programs/starship/starship.toml" "$HOME/.config/starship.toml"
+    link_config "$REPO/shared/programs/starship/starship.toml" "$HOME/.config/starship.toml"
     # Phase 7: flameshot -- machine-SPECIFIC ini (arch/flameshot/, not the
     # hermes-tuned shared one: hermes' savePath + useX11LegacyScreenshot=true
     # are both wrong under sway; rationale in the file header)
@@ -189,14 +189,14 @@ install_symlinks() {
     # Phase 5: fish integration — per-FILE links into the distro's real
     # ~/.config/fish/conf.d/ (NOT a whole-dir link: CachyOS's config.fish
     # and conf.d/rustup.fish must survive; full rationale in
-    # nixos/programs/fish/conf.d/README.md). conf.d is sourced by every
+    # shared/programs/fish/conf.d/README.md). conf.d is sourced by every
     # fish; every file guards itself (starship.fish/zoxide.fish:
     # missing-binary no-op; vi-mode.fish: interactive-only;
     # wezterm-shell.fish: no-op outside wezterm).
-    link_config "$REPO/nixos/programs/fish/conf.d/starship.fish"      "$HOME/.config/fish/conf.d/starship.fish"
-    link_config "$REPO/nixos/programs/fish/conf.d/vi-mode.fish"       "$HOME/.config/fish/conf.d/vi-mode.fish"
-    link_config "$REPO/nixos/programs/fish/conf.d/wezterm-shell.fish" "$HOME/.config/fish/conf.d/wezterm-shell.fish"
-    link_config "$REPO/nixos/programs/fish/conf.d/zoxide.fish"        "$HOME/.config/fish/conf.d/zoxide.fish"
+    link_config "$REPO/shared/programs/fish/conf.d/starship.fish"      "$HOME/.config/fish/conf.d/starship.fish"
+    link_config "$REPO/shared/programs/fish/conf.d/vi-mode.fish"       "$HOME/.config/fish/conf.d/vi-mode.fish"
+    link_config "$REPO/shared/programs/fish/conf.d/wezterm-shell.fish" "$HOME/.config/fish/conf.d/wezterm-shell.fish"
+    link_config "$REPO/shared/programs/fish/conf.d/zoxide.fish"        "$HOME/.config/fish/conf.d/zoxide.fish"
 }
 
 # ---------------------------------------------------------------- services

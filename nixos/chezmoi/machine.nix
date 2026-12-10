@@ -28,9 +28,13 @@
     steam
   ];
   
+  # i3 config lives in repo-top `shared/programs/` (promoted out of nixos/
+  # 2026-12-10); `../../` reaches it from this flake's subdirectory --
+  # legal because `--flake .` from a git repo copies the WHOLE repo as
+  # the flake source tree (NixOS/nix#4414, intended behavior).
   home.file.i3 = {
     enable = true;
-    text = (builtins.readFile ../programs/i3/config) + ''
+    text = (builtins.readFile ../../shared/programs/i3/config) + ''
       exec --no-startup-id picom -b 
       bindsym $mod+t exec wezterm
     '';

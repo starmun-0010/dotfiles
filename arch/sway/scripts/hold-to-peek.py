@@ -33,7 +33,7 @@ WHY A RAW-EVDEV BRIDGE INSTEAD OF SWAY BINDS (verdict evidence, 2026-12-10)
        finally released -- the bar sticks visible after every chord. This
        machine chords constantly, so that's disqualifying. (Same failure
        class hermes hit and documented for Hyprland's bindr/bind pair:
-       nixos/programs/hyprland/hyprland.lua:698-706 -- "Hyprland silently
+       shared/programs/hyprland/hyprland.lua:698-706 -- "Hyprland silently
        drops a bindr's press/release pairing ... whenever another keybind
        fires while it's held".)
     3. sway's NATIVE modifier-peek (`bar { modifier $mod }` + `mode hide`,

@@ -25,7 +25,7 @@ if status is-interactive
     and command -q starship
     # starship's own recommended init: emits the fish_prompt/fish_right_prompt
     # definitions; `| source` installs them. Prompt config lives in
-    # ~/.config/starship.toml (file-linked from nixos/programs/starship/).
+    # ~/.config/starship.toml (file-linked from shared/programs/starship/).
     starship init fish | source
 
     # --- trailing `❯ ` indicator (parity with hermes/nushell) --------------
@@ -39,7 +39,7 @@ if status is-interactive
     # while disabling the module (`disabled = true`, starship.toml:121), so
     # starship's own output ends at `$time` everywhere. hermes' gap comes
     # from the NUSHELL layer: `starship init nu` sets PROMPT_INDICATOR ""
-    # itself, and nixos/programs/nushell/env.nu:16-29 installs
+    # itself, and shared/programs/nushell/env.nu:16-29 installs
     # PROMPT_INDICATOR_VI_INSERT/NORMAL = bold catppuccin ❯ (red when the
     # last command failed) + a LITERAL TRAILING SPACE, which nu appends
     # after the prompt body (env.nu:13-15 documents why: starship's
@@ -49,7 +49,7 @@ if status is-interactive
     # ended at `03:32^[[0m`, no glyph, no space).
     #
     # WHY NOT re-enable [character] in the shared starship.toml instead:
-    # hermes still sources that same file (home.sh links programs/starship/;
+    # hermes still sources that same file (home.sh links shared/programs/starship/;
     # env.nu:10 points STARSHIP_CONFIG at it) and appends its own indicator
     # — enabling the module would double-render `❯ ❯ ` on hermes. The
     # toml's character-disable is deliberate for nu; the fish-side

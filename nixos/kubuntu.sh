@@ -21,7 +21,7 @@ if ! [ -f "$HOME/.config/nix/nix.conf" ]; then
 	if ! [ -d "$HOME/.config/nix" ]; then
 		mkdir ~/.config/nix
 	fi	
-	cp ./programs/nix/nix.conf ~/.config/nix/nix.conf
+	cp ./../shared/programs/nix/nix.conf ~/.config/nix/nix.conf
 fi
 if [ -e '/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh' ]; then
 	. '/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh'
@@ -101,49 +101,49 @@ fi
 
 if ! [ -L "/etc/X11/xorg.conf.d/20-intel.conf" ] || ! [ -e "/etc/X11/xorg.conf.d/20-intel.conf" ]; 
 then
-	sudo ln -sfn "$PWD/programs/X11/xorg.conf" "/etc/X11/xorg.conf.d/20-intel.conf"
+	sudo ln -sfn "$PWD/../shared/programs/X11/xorg.conf" "/etc/X11/xorg.conf.d/20-intel.conf"
 fi
 
 if ! [ -L "/etc/greetd/config.toml" ] || ! [ -e "/etc/greetd/config.toml" ]; 
 then
-        sudo ln -sf "$PWD/programs/greetd/config.toml" "/etc/greetd/config.toml"	
+        sudo ln -sf "$PWD/../shared/programs/greetd/config.toml" "/etc/greetd/config.toml"	
 fi
 
 if ! [ -L "~/.profile" ] || ! [ -e "~/.profile" ]; 
 then
-	ln -sf "$PWD/programs/bash/.profile" "$HOME/.profile"
+	ln -sf "$PWD/../shared/programs/bash/.profile" "$HOME/.profile"
 fi
 
 if ! [ -L "~/.bash_profile" ] || ! [ -e "~/.bash_profile" ]; 
 then
-	ln -sf "$PWD/programs/bash/.bash_profile" "$HOME/.bash_profile"
+	ln -sf "$PWD/../shared/programs/bash/.bash_profile" "$HOME/.bash_profile"
 fi
 
 if ! [ -L "$HOME/.config/kanata" ] || ! [ -e "$HOME/.config/kanata" ]; 
 then
-	ln -sfn "$PWD/programs/kanata" "$HOME/.config/kanata"
+	ln -sfn "$PWD/../shared/programs/kanata" "$HOME/.config/kanata"
 fi
 if ! [ -L "$HOME/.config/picom/picom.conf" ] || ! [ -e "$HOME/.config/picom/picom.conf" ]; 
 then
-	ln -sf "$PWD/programs/picom/picom.conf" "$HOME/.config/picom/picom.conf"
+	ln -sf "$PWD/../shared/programs/picom/picom.conf" "$HOME/.config/picom/picom.conf"
 fi
 
 if ! [ -L "$HOME/.config/wezterm/wezterm.sh" ] || ! [ -e "$HOME/.config/wezterm/wezterm.sh" ]; 
 then
 	mkdir "$HOME/.config/wezterm"
-	ln -sf "$PWD/programs/wezterm/wezterm.sh" "$HOME/.config/wezterm/wezterm.sh"
+	ln -sf "$PWD/../shared/programs/wezterm/wezterm.sh" "$HOME/.config/wezterm/wezterm.sh"
 fi
 
 if ! [ -L "$HOME/.config/wezterm/wezterm.lua" ] || ! [ -e "$HOME/.config/wezterm/wezterm.lua" ]; 
 then
 	mkdir "$HOME/.config/wezterm"
-	ln -sf "$PWD/programs/wezterm/wezterm.lua" "$HOME/.config/wezterm/wezterm.lua"
+	ln -sf "$PWD/../shared/programs/wezterm/wezterm.lua" "$HOME/.config/wezterm/wezterm.lua"
 fi
 
 if ! [ -L "$HOME/.config/nvim/init.lua" ] || ! [ -e "$HOME/.config/nvim/init.lua" ]; 
 then
 	mkdir "$HOME/.config/nvim"
-	ln -sf "$PWD/programs/nvim/init.lua" "$HOME/.config/nvim/init.lua"
+	ln -sf "$PWD/../shared/programs/nvim/init.lua" "$HOME/.config/nvim/init.lua"
 fi
 
 #github

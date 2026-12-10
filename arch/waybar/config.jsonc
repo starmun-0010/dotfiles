@@ -1,9 +1,9 @@
 // waybar config -- phase 3 of arch/MACHINE_PLAN.md: the 1:1 replacement of
 // this machine's old i3bar + i3blocks status content. Spec: MACHINE_PLAN.md's
 // "1:1 with i3 + i3bar (direction from user)" section; source of truth is the
-// bar {} block in nixos/programs/i3/config (lines 203-226) +
-// nixos/programs/i3blocks/config. Style companion: arch/waybar/style.css
-// (derived from hermes' nixos/programs/waybar/style.css, which was already
+// bar {} block in shared/programs/i3/config (lines 203-226) +
+// shared/programs/i3blocks/config. Style companion: arch/waybar/style.css
+// (derived from hermes' shared/programs/waybar/style.css, which was already
 // modeled on the i3bar colors {} block).
 //
 // Every option name below was verified against the locally installed
@@ -157,7 +157,7 @@
     "tooltip": false
   },
 
-  // Port of nixos/programs/i3blocks/config's [weather] block: the EXACT
+  // Port of shared/programs/i3blocks/config's [weather] block: the EXACT
   // same curl one-liner (wttr.in Islamabad, current weather only, 2 lines
   // joined by xargs echo), same 3600s interval. Runs via /bin/sh -c
   // (verified: waybar's util::command::LineStream spawns {"/bin/sh","-c",cmd}),

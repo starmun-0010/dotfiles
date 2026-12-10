@@ -1,4 +1,4 @@
-# sway config -- near-verbatim port of nixos/programs/i3/config (the old
+# sway config -- near-verbatim port of shared/programs/i3/config (the old
 # NixOS `machine` rice) to sway 1.12 on CachyOS -- phase 2 of
 # arch/MACHINE_PLAN.md. Goal: identical look/feel/keybinds to the other
 # machines; everything the port map says to drop/replace is changed, and
@@ -64,12 +64,12 @@ output HDMI-A-2 scale 2.5 position 1280 0
 # WLR_BACKENDS=headless). Added to arch/machine.sh packages -- install
 # swaybg BEFORE reloading this config or swaynag reports it again.
 # Absolute worktree path is stable on this
-# machine; later alternative: symlink nixos/wallpapers/ into ~/.config/
+# machine; later alternative: symlink shared/wallpapers/ into ~/.config/
 # (phase 4 symlinks arch/sway -> ~/.config/sway) and point this at
 # $HOME/.config/wallpapers/tropic_island_day.jpg. `fill` matches feh's
 # --bg-fill (cover-crop); both panels are 16:9, so the same image fills
 # identically on each.
-output * bg /home/muqsit/src/dotfiles.git/ship/nixos/wallpapers/tropic_island_day.jpg fill
+output * bg /home/muqsit/src/dotfiles.git/ship/shared/wallpapers/tropic_island_day.jpg fill
 
 # --- autostart ----------------------------------------------------------------
 # dunst: plain exec per the plan -- hermes gates dunst behind a
@@ -121,10 +121,10 @@ exec --no-startup-id touch $XDG_RUNTIME_DIR/sway-bar-hidden
 # key SHOWS the bar for as long as it's held; releasing it restores the
 # manual state. User's words: "not on cursor, i need it when i press win key
 # and hide on release, that was the behaviour on i3" -- note neither old
-# machine's i3 bar{} ever set `modifier` (nixos/programs/i3/config:203-213
+# machine's i3 bar{} ever set `modifier` (shared/programs/i3/config:203-213
 # and config.hermes:208-214 are both plain `mode hide`, i3's mouse-edge
 # show); the Win-key behavior is really hermes' CURRENT Hyprland
-# "Hold-to-peek" (nixos/programs/hyprland/hyprland.lua:691-718), and this
+# "Hold-to-peek" (shared/programs/hyprland/hyprland.lua:691-718), and this
 # is its sway-machine port. It REPLACES the deferred hover-at-edge idea in
 # MACHINE_PLAN.md phase 9 -- that one is impossible on sway 1.12 (no
 # cursor-position query in its IPC; orchestrator-verified 2026-12-10), and
@@ -350,7 +350,7 @@ bindsym $mod+r mode "resize"
 
 # nav mode: Entered/exited via `swaymsg mode nav|default`, driven by the
 # kanata-nav-indicator script when the kanata hjkl -> arrow-key layer
-# toggles (see nixos/programs/kanata/; the sway branch lands in phase 6).
+# toggles (see shared/programs/kanata/; the sway branch lands in phase 6).
 # Same placeholder-bind rationale as i3: keep an escape hatch even though
 # kanata handles the real arrow-key remapping below the compositor's view.
 mode "nav" {

@@ -1,5 +1,5 @@
-/* Catppuccin Mocha -- same hex values as nixos/programs/rofi/config.rasi
- * and nixos/programs/hyprland/hyprland.lua, kept in sync deliberately.
+/* Catppuccin Mocha -- same hex values as shared/programs/rofi/config.rasi
+ * and shared/programs/hyprland/hyprland.lua, kept in sync deliberately.
  * Colors mirror config.hermes's i3bar `colors {}` block (lines 220-230):
  * focused_workspace -> green, active_workspace -> blue,
  * inactive_workspace -> subtext0, urgent_workspace -> peach.

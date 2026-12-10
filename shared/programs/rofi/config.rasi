@@ -1,6 +1,6 @@
 /*
  * Catppuccin Mocha for rofi.
- * Hex values copied from nixos/programs/nushell/config.nu ($catppuccin.mocha)
+ * Hex values copied from shared/programs/nushell/config.nu ($catppuccin.mocha)
  * to stay in sync with wezterm/zellij/nushell/nvim, which all use the same
  * flavor with no accent override.
  */

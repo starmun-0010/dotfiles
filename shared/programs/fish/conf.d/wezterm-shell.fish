@@ -4,7 +4,7 @@
 # The migration plan referenced wezterm's "official fish integration" at
 # shell-integration/fish/wezterm.fish, but no such file exists: the
 # wezterm repo ships bash/zsh integration only (assets/shell-integration/
-# wezterm.sh — vendored in this repo at nixos/programs/wezterm/wezterm.sh,
+# wezterm.sh — vendored in this repo at shared/programs/wezterm/wezterm.sh,
 # which early-returns under fish). Verified 2026-12-09 against wezterm
 # main (full git tree, zero *.fish files anywhere) and the 20240203
 # release tag. So this is a from-scratch fish equivalent of that script.
@@ -39,7 +39,7 @@
 # OSC 7, so this file adds only the one piece fish does NOT do natively:
 #
 # WHAT THIS FILE DOES: OSC 1337 user vars, mirroring wezterm's official
-# bash/zsh script (nixos/programs/wezterm/wezterm.sh):
+# bash/zsh script (shared/programs/wezterm/wezterm.sh):
 #   WEZTERM_PROG      command line being run ("" at each prompt)
 #   WEZTERM_USER      `id -un` (cached per session)
 #   WEZTERM_HOST      hostname (cached; $WEZTERM_HOSTNAME overrides)

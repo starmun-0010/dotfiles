@@ -1,7 +1,7 @@
 # fish conf.d snippets
 
 OS-agnostic fish configuration, shared across machines (same treatment
-as the rest of `nixos/programs/`).
+as the rest of `shared/programs/`).
 
 ## How it gets linked
 
