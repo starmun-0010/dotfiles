@@ -59,20 +59,38 @@ if status is-interactive
     # fish >= 3.6; this box runs 4.9.3 — and the `if` guard degrades to the
     # old no-indicator behavior instead of erroring on every prompt if the
     # copy ever fails), call it, then append the exact bytes env.nu renders:
-    # bold #a6e3a1 (catppuccin green) + `❯ ` on success, bold #f38ba8
-    # (catppuccin red) + `❯ ` when the last command failed. The RGB values
-    # are verbatim from env.nu:18,20 so both shells render byte-identically
-    # (raw-escape printf precedent: wezterm-shell.fish:105-107). nu's
-    # normal-mode `❮` (env.nu:23-29) is deliberately NOT mirrored: this repo
-    # enables no fish vi key bindings, so $fish_bind_mode is never `normal`
-    # on any machine here.
+    # bold #a6e3a1 (catppuccin green) + glyph + space on success, bold
+    # #f38ba8 (catppuccin red) + glyph + space when the last command
+    # failed. The RGB values are verbatim from env.nu:18,20,25,27 so both
+    # shells render byte-identically (raw-escape printf precedent:
+    # wezterm-shell.fish:105-107).
+    #
+    # The glyph is MODE-AWARE since vi-mode.fish landed (user request
+    # 2026-12-10, "i want vim mode in the terminal"): ❮ (U+276E, env.nu's
+    # VI_NORMAL bytes, env.nu:23-29) in vi's normal-ish modes, ❯ (U+276F,
+    # VI_INSERT, env.nu:16-22) in insert-and-everything-else. The mapping
+    # caveat — fish's vi normal mode is $fish_bind_mode `default`, NOT
+    # `normal` (no such value exists in 4.9.3), and emacs mode reports
+    # `default` too, so ❮ is gated on $fish_key_bindings being vi/hybrid —
+    # is documented in vi-mode.fish. nu's env.nu defines exactly these two
+    # indicators, so both of hermes' glyphs now have a fish counterpart.
     #
     # Exit status is captured BEFORE calling the base function: the base runs
     # `starship prompt` as a command, which overwrites $status (starship's
     # own init captures $status the same way, first thing in its fish_prompt).
     if functions --copy fish_prompt __starship_fish_prompt_base
-        function fish_prompt --description 'starship prompt + trailing indicator (hermes/nu parity)'
+        function fish_prompt --description 'starship prompt + trailing vi-mode indicator (hermes/nu parity)'
             set -l last_status $status
+            # Bind mode + binding set, read at render time (this function
+            # IS the render; fish updates $fish_bind_mode per mode switch).
+            # Captured BEFORE the base call, adjacent to $status, for the
+            # same reason: the base runs `starship prompt` (external, can't
+            # touch fish variables) but it resets TRANSIENT itself, so all
+            # render inputs are snapshotted up front. Unset (non-interactive
+            # script calling fish_prompt directly) -> both reads yield empty
+            # -> the ❯ branch below: graceful, never an error at prompt time.
+            set -l bind_mode $fish_bind_mode
+            set -l key_bindings $fish_key_bindings
             # Mirror starship's own branch condition: in transient/final-rendering
             # mode the base prints its OWN `❯ ` fallback (already space-terminated),
             # so appending ours there would double the glyph. --final-rendering is
@@ -85,10 +103,29 @@ if status is-interactive
             end
             __starship_fish_prompt_base $argv
             if test $base_draws_own_glyph = 0
+                # Glyph by mode (mapping rationale + env.nu byte citations:
+                # vi-mode.fish): ❮ for vi's normal-ish modes — `default` IS
+                # vi normal in fish 4.9.3 (there is no `normal` value), plus
+                # the operator-pending modes operator/f/F/t/T (fish's own
+                # fish_default_mode_prompt paints [N] for all of them) — and
+                # ❯ for everything else (nu VI_INSERT bucket). emacs mode
+                # also reports `default`, hence the $fish_key_bindings gate
+                # (same check fish_default_mode_prompt uses).
+                # NOTE: starship's transient fallback (starship 1.28.0 init:
+                # `printf "\e[1;32m❯\e[0m "`) is hardcoded insert-side ❯ with
+                # no mode awareness — left as-is deliberately: that branch is
+                # dead code while fish_transient_prompt stays unset (grep
+                # 2026-12-10); if it's ever enabled, transient prompts simply
+                # show a mode-agnostic ❯ rather than erroring.
+                set -l glyph '❯'
+                if contains -- $key_bindings fish_vi_key_bindings fish_hybrid_key_bindings
+                    and contains -- $bind_mode default operator f F t T
+                    set glyph '❮'
+                end
                 if test $last_status -ne 0
-                    printf '\033[1;38;2;243;139;168m❯ \033[0m'
+                    printf '\033[1;38;2;243;139;168m%s \033[0m' $glyph
                 else
-                    printf '\033[1;38;2;166;227;161m❯ \033[0m'
+                    printf '\033[1;38;2;166;227;161m%s \033[0m' $glyph
                 end
             end
         end

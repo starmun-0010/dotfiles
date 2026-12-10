@@ -27,6 +27,7 @@ distro sets up.
 
 | file | what it does |
 |---|---|
-| `starship.fish` | starship prompt init + trailing `❯ ` indicator (hermes/nu prompt parity — rationale in the file); guarded — silent no-op where starship isn't installed |
+| `starship.fish` | starship prompt init + trailing `❮`/`❯` indicator (hermes/nu prompt parity — rationale in the file); glyph is vi-mode-aware (`❮` in vi normal, `❯` in insert-and-everything-else, red on last-command failure); guarded — silent no-op where starship isn't installed |
+| `vi-mode.fish` | vi key bindings for interactive shells (`fish_vi_key_bindings`) + empty `fish_mode_prompt` override, so the `❮`/`❯` glyph rendered by `starship.fish` is the only mode signal — hermes/nu parity, rationale in the file; guarded — interactive-only, degrades silently |
 | `wezterm-shell.fish` | wezterm OSC 1337 user vars. Hand-written (wezterm ships no official fish script — only bash/zsh). OSC 7 cwd reporting, OSC 133 semantic zones and OSC 0 title come from fish 4.x natively; the file header documents the evidence |
 | `zoxide.fish` | zoxide init (`z` frecency dir jumping); guarded — silent no-op where zoxide isn't installed. Phase-8 userland pick, 2026-12-10 |

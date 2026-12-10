@@ -190,9 +190,11 @@ install_symlinks() {
     # ~/.config/fish/conf.d/ (NOT a whole-dir link: CachyOS's config.fish
     # and conf.d/rustup.fish must survive; full rationale in
     # nixos/programs/fish/conf.d/README.md). conf.d is sourced by every
-    # interactive fish; every file guards itself (starship.fish/zoxide.fish:
-    # missing-binary no-op; wezterm-shell.fish: no-op outside wezterm).
+    # fish; every file guards itself (starship.fish/zoxide.fish:
+    # missing-binary no-op; vi-mode.fish: interactive-only;
+    # wezterm-shell.fish: no-op outside wezterm).
     link_config "$REPO/nixos/programs/fish/conf.d/starship.fish"      "$HOME/.config/fish/conf.d/starship.fish"
+    link_config "$REPO/nixos/programs/fish/conf.d/vi-mode.fish"       "$HOME/.config/fish/conf.d/vi-mode.fish"
     link_config "$REPO/nixos/programs/fish/conf.d/wezterm-shell.fish" "$HOME/.config/fish/conf.d/wezterm-shell.fish"
     link_config "$REPO/nixos/programs/fish/conf.d/zoxide.fish"        "$HOME/.config/fish/conf.d/zoxide.fish"
 }
